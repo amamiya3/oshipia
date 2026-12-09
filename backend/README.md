@@ -1,0 +1,6 @@
+# iDola Vie private intake (deployment preparation)
+This repository is public. Never put application records, photos, service credentials or verification codes here.
+Apply schema.sql in the intended Supabase project after inspecting existing storage policies. The private schema must not be exposed through the Data API. The bucket must remain private.
+The public Pages site remains a demo until a deployed, tested server endpoint exists. Do not accept real applications yet.
+Required server work: validate every field and allowed social URL; enforce CAPTCHA, request size and rate limits; decode and validate two raster crops (920x1240 and 360x360), re-encode without metadata; use random object paths; generate a cryptographically random one-time code with a 24-hour expiry, store only its keyed hash, return code only to requester; compensate for failed database inserts by deleting uploaded files. Use a server-only role, never browser service credentials. Implement privileged review and atomic verification transitions; allow expired pending applications to be replaced safely. Check both anonymous REST and storage access fail. Audit any pre-existing storage policies and role grants. Configure retention/deletion and consent text before production.
+No public admin screen. No publication until approval. Official X URL remains to be configured.
