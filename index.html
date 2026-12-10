@@ -376,16 +376,16 @@
 #app.icheHome .section{background:#faf8fc;padding:24px 20px;border-color:#ece5f1}#app.icheHome .section h2{font-size:18px;color:#514166}#app.icheHome .choice{border:1px solid #e7ddef;border-radius:16px;background:white!important;color:#514166;box-shadow:0 4px 12px #69508009}#app.icheHome .areas button{border-radius:12px}#app.icheHome .selected{background:#eee6f9!important;border-color:#9276b3!important}#app.icheHome .nav .active{color:#71558f}
 /* Upright double-sided cheki carousel */
 #app.icheHome .hero.icheStage{padding-bottom:48px}
-.icheReel{width:calc(100% + 48px);height:clamp(244px,62vw,270px);overflow:hidden;margin:8px -24px 18px;position:relative;container-type:inline-size;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
+.icheReel{width:calc(100% + 48px);height:clamp(270px,68vw,300px);overflow:hidden;margin:8px -24px 18px;position:relative;container-type:inline-size;mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent)}
 .icheReelScene{position:absolute;inset:0;perspective:850px;perspective-origin:50% 42%}
 .icheReelOrbit{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-9deg)}
 .icheReelPivot{position:absolute;width:0;height:0;transform-style:preserve-3d;animation:icheOrbit 48s linear infinite;animation-delay:var(--delay)}
-.icheReelCard{position:absolute;left:-45px;top:-61px;width:90px;height:122px;transform-style:preserve-3d;transform:translateZ(clamp(145px,46cqw,220px));}
+.icheReelCard{position:absolute;left:-45px;top:-71.666667px;width:90px;height:143.333333px;transform-style:preserve-3d;transform:translateZ(clamp(145px,46cqw,220px));}
 .icheReelFace{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:2px;box-shadow:0 4px 10px #56416b25;border:1px solid #eee7f2;overflow:hidden}
-.icheReelFront{background:white;padding:5px 5px 16px;transform:translateZ(.6px)}
+.icheReelFront{background:white;border:0;padding:6.666667px 6.666667px 33.333333px;transform:translateZ(.6px)}
 .icheReelFront .portrait{height:100%;width:100%;aspect-ratio:auto;border-radius:0;background:var(--reelTint,#e9e0f3)}
 .icheReelFront .silhouette{background:var(--reelTint,#e9e0f3)}.icheReelFront .silhouette svg{opacity:.75}.icheReelFront .silhouette svg path,.icheReelFront .silhouette svg ellipse{fill:#a79bbd}
-.icheReelBack{transform:rotateY(180deg) translateZ(.6px);background:#fff;padding:5px 5px 15px}
+.icheReelBack{transform:rotateY(180deg) translateZ(.6px);background:#fff;border:0;padding:6.666667px 6.666667px 33.333333px}
 .icheReelBackPanel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;border:1px solid #d8c9e8;background:linear-gradient(135deg,#f5dcec,#fdfaff 48%,#dcd0f5);color:#72558f}
 .icheReelBackPanel img{width:87%;height:auto;display:block}.icheReelBackPanel small{font-size:5px;letter-spacing:.1em}.icheReelBackPanel:after{content:"";width:25px;height:6px;background:repeating-linear-gradient(90deg,#89769f 0 1px,transparent 1px 3px);opacity:.65}
 @keyframes icheOrbit{from{transform:rotateY(0deg)}to{transform:rotateY(-360deg)}}
