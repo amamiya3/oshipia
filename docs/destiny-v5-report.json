@@ -1,0 +1,193 @@
+{
+  "report": {
+    "old": {
+      "mean": 80.24346285378132,
+      "noType": 1274,
+      "noReason": 0,
+      "none": 0,
+      "ties": 497,
+      "winners": 30
+    },
+    "new": {
+      "mean": 73.2211858187347,
+      "noType": 643,
+      "noReason": 0,
+      "none": 0,
+      "ties": 497,
+      "winners": 30
+    },
+    "edge": [
+      {
+        "answers": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "old": {
+          "score": 61.875,
+          "type": "ENCORE",
+          "reasons": [
+            "listen",
+            "natural",
+            "growth"
+          ],
+          "status": "matched"
+        },
+        "new": {
+          "score": 60.873046875,
+          "type": "ENCORE",
+          "typeCandidates": [
+            "ENCORE"
+          ],
+          "reasons": [
+            "listen",
+            "natural",
+            "growth"
+          ],
+          "status": "matched"
+        }
+      },
+      {
+        "answers": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3
+        ],
+        "old": {
+          "score": 100,
+          "type": "CHORD",
+          "reasons": [
+            "vocal",
+            "dance",
+            "expression"
+          ],
+          "status": "matched"
+        },
+        "new": {
+          "score": 79.609375,
+          "type": "CHORD",
+          "typeCandidates": [
+            "CHORD"
+          ],
+          "reasons": [
+            "vocal",
+            "dance",
+            "expression"
+          ],
+          "status": "matched"
+        }
+      },
+      {
+        "answers": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5
+        ],
+        "old": {
+          "score": 73.68055555555556,
+          "type": "DUET",
+          "reasons": [
+            "lead",
+            "welcome",
+            "pace"
+          ],
+          "status": "matched"
+        },
+        "new": {
+          "score": 73.68055555555556,
+          "type": "DUET",
+          "typeCandidates": [
+            "DUET"
+          ],
+          "reasons": [
+            "lead",
+            "welcome",
+            "pace"
+          ],
+          "status": "matched"
+        }
+      },
+      {
+        "answers": [
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          3,
+          1,
+          1,
+          1,
+          3,
+          3,
+          3,
+          3
+        ],
+        "old": {
+          "score": null,
+          "type": null,
+          "reasons": [],
+          "status": "no_preference"
+        },
+        "new": {
+          "score": null,
+          "type": null,
+          "typeCandidates": [],
+          "reasons": [],
+          "status": "no_preference"
+        }
+      }
+    ]
+  },
+  "tests": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "limitations": "Heuristic shrinkage not empirically calibrated; same synthetic data and seed as v4. Type tie break by fan preference; unresolved ties remain explicit."
+}
