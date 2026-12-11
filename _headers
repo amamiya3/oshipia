@@ -1,0 +1,41 @@
+/
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/index
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/admin
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/admin/
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/admin/live
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/admin/live.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/admin/index.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/ime-answer
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/ime-answer/
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/ime-answer/index.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/destiny
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/destiny/
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/destiny/index.html
+  Cache-Control: no-store, max-age=0, must-revalidate
