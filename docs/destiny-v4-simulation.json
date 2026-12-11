@@ -1,0 +1,188 @@
+{
+  "runs": 10000,
+  "noResult": 0,
+  "noType": 1274,
+  "noReason": 0,
+  "topTies": 497,
+  "scoreSum": 802434.6285378132,
+  "min": 60.83333333333334,
+  "max": 100,
+  "types": {
+    "CHORD": 2479,
+    "UNISON": 1084,
+    "PULSE": 1117,
+    "ECHO": 1156,
+    "DUET": 1552,
+    "ENCORE": 1338,
+    "NONE": 1274
+  },
+  "winners": {
+    "V2-TEST-01": 478.77619047619044,
+    "V2-TEST-09": 1179.9166666666667,
+    "V2-TEST-15": 457.49999999999994,
+    "V2-TEST-17": 709.9166666666667,
+    "V2-TEST-11": 298.1166666666666,
+    "V2-TEST-22": 506.94285714285706,
+    "V2-TEST-23": 646.5833333333334,
+    "V2-TEST-05": 866.5928571428573,
+    "V2-TEST-14": 291.4928571428571,
+    "V2-TEST-29": 455.70952380952383,
+    "V2-TEST-10": 137.33333333333331,
+    "V2-TEST-02": 605.6595238095238,
+    "V2-TEST-07": 717.7166666666667,
+    "V2-TEST-28": 163.66666666666669,
+    "V2-TEST-18": 161.03333333333333,
+    "V2-TEST-30": 374.7095238095237,
+    "V2-TEST-03": 315.2333333333333,
+    "V2-TEST-25": 184.83333333333334,
+    "V2-TEST-19": 139.78333333333333,
+    "V2-TEST-20": 95.83333333333333,
+    "V2-TEST-26": 392.2,
+    "V2-TEST-08": 240.5,
+    "V2-TEST-27": 39.5,
+    "V2-TEST-12": 66,
+    "V2-TEST-24": 52,
+    "V2-TEST-13": 144.11666666666667,
+    "V2-TEST-06": 49.5,
+    "V2-TEST-21": 182.83333333333331,
+    "V2-TEST-04": 23,
+    "V2-TEST-16": 23
+  },
+  "bins": [
+    0,
+    0,
+    0,
+    5367,
+    4633
+  ],
+  "mean": 80.24346285378132,
+  "distinctWinners": 30,
+  "modes": {
+    "uniform": 3334,
+    "central": 3333,
+    "polar": 3333
+  },
+  "edge": [
+    {
+      "fan": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "best": {
+        "id": "V2-TEST-23",
+        "score": 61.875,
+        "type": "ENCORE",
+        "reasons": [
+          "listen",
+          "natural",
+          "growth"
+        ],
+        "status": "matched"
+      }
+    },
+    {
+      "fan": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "best": {
+        "id": "V2-TEST-01",
+        "score": 100,
+        "type": "CHORD",
+        "reasons": [
+          "vocal",
+          "dance",
+          "expression"
+        ],
+        "status": "matched"
+      }
+    },
+    {
+      "fan": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "best": {
+        "id": "V2-TEST-22",
+        "score": 73.68055555555556,
+        "type": "DUET",
+        "reasons": [
+          "lead",
+          "welcome",
+          "pace"
+        ],
+        "status": "matched"
+      }
+    },
+    {
+      "fan": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        1,
+        1,
+        1,
+        3,
+        3,
+        3,
+        3
+      ],
+      "best": {
+        "id": "V2-TEST-01",
+        "score": null,
+        "type": null,
+        "reasons": [],
+        "status": "no_preference"
+      }
+    }
+  ],
+  "limitations": "Synthetic profiles, three artificial fan distributions, type counts use first tied candidate; not empirical accuracy."
+}
