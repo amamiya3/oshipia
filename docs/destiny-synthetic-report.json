@@ -1,0 +1,74 @@
+{
+  "fixtureCount": 30,
+  "pureTypeTests": [
+    {
+      "fan": "PULSE",
+      "winner": "TEST-1-1",
+      "type": "PULSE",
+      "score": 100,
+      "pass": true
+    },
+    {
+      "fan": "UNISON",
+      "winner": "TEST-2-1",
+      "type": "UNISON",
+      "score": 100,
+      "pass": true
+    },
+    {
+      "fan": "ECHO",
+      "winner": "TEST-3-1",
+      "type": "ECHO",
+      "score": 100,
+      "pass": true
+    },
+    {
+      "fan": "DUET",
+      "winner": "TEST-4-1",
+      "type": "DUET",
+      "score": 100,
+      "pass": true
+    },
+    {
+      "fan": "CHORD",
+      "winner": "TEST-5-1",
+      "type": "CHORD",
+      "score": 100,
+      "pass": true
+    },
+    {
+      "fan": "ENCORE",
+      "winner": "TEST-6-1",
+      "type": "ENCORE",
+      "score": 100,
+      "pass": true
+    }
+  ],
+  "randomTests": 1000,
+  "typeCounts": {
+    "PULSE": 155,
+    "UNISON": 191,
+    "ECHO": 258,
+    "DUET": 247,
+    "CHORD": 98,
+    "ENCORE": 51
+  },
+  "winnerCounts": {
+    "TEST-1-2": 151,
+    "TEST-6-2": 26,
+    "TEST-4-2": 273,
+    "TEST-5-2": 88,
+    "TEST-2-2": 189,
+    "TEST-3-2": 271,
+    "TEST-2-5": 1,
+    "TEST-5-5": 1
+  },
+  "noResult": 0,
+  "topScoreTies": 100,
+  "limitations": [
+    "Synthetic profiles only; not empirical accuracy.",
+    "Pure-type cases intentionally favor their target axes.",
+    "Uniform random fan preferences are not real user behavior.",
+    "Ties and exposure concentration require review before public release."
+  ]
+}
