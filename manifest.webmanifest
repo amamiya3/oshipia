@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "iCHÉ.（アイチェ）",
+  "short_name": "iCHÉ.",
+  "description": "まだ知らない、運命の推しに出会う場所。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf6fa",
+  "theme_color": "#faf6fa",
+  "icons": [
+    {
+      "src": "app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
