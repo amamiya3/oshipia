@@ -1,0 +1,140 @@
+{
+  "version": 1,
+  "status": "draft-not-live",
+  "scale": {
+    "min": 1,
+    "max": 5,
+    "unanswered": null
+  },
+  "axes": [
+    {
+      "id": "lead",
+      "label": "会話の主導",
+      "idol": "自分から話題を振る",
+      "fan": "相手から話題を振ってほしい",
+      "weight": 10
+    },
+    {
+      "id": "listen",
+      "label": "聞く姿勢",
+      "idol": "相手の話を聞くのが得意",
+      "fan": "自分の話を聞いてほしい",
+      "weight": 8
+    },
+    {
+      "id": "pace",
+      "label": "会話のテンポ",
+      "idol": "テンポの速い会話が得意",
+      "fan": "テンポの速い会話が好き",
+      "weight": 5
+    },
+    {
+      "id": "humor",
+      "label": "ユーモア",
+      "idol": "冗談で場を和ませる",
+      "fan": "冗談や笑いのある会話が好き",
+      "weight": 7
+    },
+    {
+      "id": "calm",
+      "label": "穏やかさ",
+      "idol": "落ち着いた雰囲気で接する",
+      "fan": "落ち着いた雰囲気が好き",
+      "weight": 7
+    },
+    {
+      "id": "welcome",
+      "label": "初対面",
+      "idol": "初めての人に自分から声をかける",
+      "fan": "初対面ではリードしてほしい",
+      "weight": 10
+    },
+    {
+      "id": "natural",
+      "label": "自然体",
+      "idol": "飾らない会話を大切にする",
+      "fan": "自然体で話せる時間が好き",
+      "weight": 6
+    },
+    {
+      "id": "energy",
+      "label": "元気",
+      "idol": "明るく元気な時間を届ける",
+      "fan": "元気をもらえる時間が好き",
+      "weight": 6
+    },
+    {
+      "id": "empathy",
+      "label": "共感",
+      "idol": "相手の気持ちに寄り添う",
+      "fan": "共感してもらえる会話が好き",
+      "weight": 6
+    },
+    {
+      "id": "vocal",
+      "label": "歌",
+      "idol": "歌唱表現を大切にしている",
+      "fan": "歌唱表現に惹かれる",
+      "weight": 5
+    },
+    {
+      "id": "dance",
+      "label": "ダンス",
+      "idol": "ダンス表現を大切にしている",
+      "fan": "ダンス表現に惹かれる",
+      "weight": 5
+    },
+    {
+      "id": "expression",
+      "label": "表情",
+      "idol": "表情や世界観を大切にしている",
+      "fan": "表情や世界観に惹かれる",
+      "weight": 5
+    },
+    {
+      "id": "crowd",
+      "label": "ライブ参加",
+      "idol": "観客と一緒に盛り上がることが好き",
+      "fan": "一緒に盛り上がるライブが好き",
+      "weight": 5
+    },
+    {
+      "id": "growth",
+      "label": "成長",
+      "idol": "活動の成長過程を届けたい",
+      "fan": "成長を見守る応援が好き",
+      "weight": 5
+    },
+    {
+      "id": "pace_support",
+      "label": "応援ペース",
+      "idol": "無理のない応援を歓迎する",
+      "fan": "自分のペースで応援したい",
+      "weight": 5
+    },
+    {
+      "id": "talk_activity",
+      "label": "活動の話",
+      "idol": "活動や作品への思いを話すのが好き",
+      "fan": "活動や作品について話したい",
+      "weight": 5
+    }
+  ],
+  "optional": [
+    "mbti",
+    "blood"
+  ],
+  "minimumAnsweredAxes": 12,
+  "privacy": {
+    "publicRawAnswers": false,
+    "adminOnly": true,
+    "serverScoring": true,
+    "consentRequired": true
+  },
+  "score": {
+    "formula": "weighted mean of (1 - abs(idol - fan)/4), fan ratings express desired style; missing excluded; minimum 12 matched axes; report coverage; no probability claim",
+    "mbtiWeight": 0,
+    "bloodWeight": 0
+  },
+  "eligibility": "published idol, verified consent, sufficient answers, matching region; no eligible candidates returns empty"
+}
