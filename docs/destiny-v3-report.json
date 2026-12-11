@@ -1,0 +1,78 @@
+{
+  "report": {
+    "original": {
+      "v2": {
+        "winnerCount": 8,
+        "largestShare": 27.3,
+        "ties": 100,
+        "none": 0,
+        "types": {
+          "PULSE": 155,
+          "ENCORE": 51,
+          "DUET": 247,
+          "CHORD": 98,
+          "ECHO": 258,
+          "UNISON": 191
+        }
+      },
+      "v3": {
+        "winnerCount": 7,
+        "largestShare": 26.9,
+        "ties": 62,
+        "none": 0,
+        "types": {
+          "PULSE": 128,
+          "ENCORE": 69,
+          "DUET": 258,
+          "CHORD": 110,
+          "ECHO": 252,
+          "UNISON": 183
+        }
+      }
+    },
+    "diverse": {
+      "v2": {
+        "winnerCount": 23,
+        "largestShare": 20.1,
+        "ties": 70,
+        "none": 0,
+        "types": {
+          "CHORD": 167,
+          "ENCORE": 137,
+          "PULSE": 119,
+          "DUET": 245,
+          "ECHO": 190,
+          "UNISON": 142
+        }
+      },
+      "v3": {
+        "winnerCount": 28,
+        "largestShare": 18.8,
+        "ties": 23,
+        "none": 0,
+        "types": {
+          "CHORD": 178,
+          "ENCORE": 134,
+          "PULSE": 124,
+          "DUET": 251,
+          "ECHO": 192,
+          "UNISON": 121
+        }
+      }
+    }
+  },
+  "tests": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "limitations": "Synthetic only; deterministic first winner used solely for comparison; equal pool is retained in v3."
+}
