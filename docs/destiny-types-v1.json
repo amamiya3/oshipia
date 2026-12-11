@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "status": "design-approved-not-connected",
+  "types": [
+    {
+      "id": "PULSE",
+      "label": "鼓動が重なる相性",
+      "axes": [
+        "energy",
+        "crowd",
+        "dance"
+      ],
+      "keywords": [
+        "高揚感",
+        "ライブ",
+        "熱量"
+      ]
+    },
+    {
+      "id": "UNISON",
+      "label": "自然に気持ちが重なる相性",
+      "axes": [
+        "pace",
+        "natural",
+        "calm"
+      ],
+      "keywords": [
+        "自然体",
+        "テンポ",
+        "安心感"
+      ]
+    },
+    {
+      "id": "ECHO",
+      "label": "気持ちが返ってくる相性",
+      "axes": [
+        "listen",
+        "empathy",
+        "humor"
+      ],
+      "keywords": [
+        "共感",
+        "会話",
+        "笑顔"
+      ]
+    },
+    {
+      "id": "DUET",
+      "label": "違う個性が噛み合う相性",
+      "axes": [
+        "lead",
+        "welcome"
+      ],
+      "keywords": [
+        "会話のリード",
+        "初対面",
+        "話しやすさ"
+      ]
+    },
+    {
+      "id": "CHORD",
+      "label": "魅力が綺麗に重なる相性",
+      "axes": [
+        "vocal",
+        "expression",
+        "talk_activity"
+      ],
+      "keywords": [
+        "歌",
+        "表現",
+        "活動への思い"
+      ]
+    },
+    {
+      "id": "ENCORE",
+      "label": "また会いたくなる相性",
+      "axes": [
+        "growth",
+        "pace_support"
+      ],
+      "keywords": [
+        "成長",
+        "応援",
+        "自分のペース"
+      ]
+    }
+  ],
+  "scoring": {
+    "method": "For each type, weighted mean over answered paired axes of (1 - abs(idol-fan)/4) * (fan-1)/4. Require all axes of that type answered on both sides. A type describes a mutually supported preference, not relationship quality or a measured future outcome.",
+    "eligibility": "At least 12 paired axes overall; only types with all axes answered and positive evidence can be selected.",
+    "tie": "If scores differ by less than 0.000001, prefer higher weighted mean fan preference; remaining ties resolved by stable type order, without rank meaning.",
+    "noEvidence": "Return null type when no supported positive evidence. Never invent a type.",
+    "overall": "Separate overall matching score from type selection; MBTI and blood excluded.",
+    "display": "No rarity, no type hierarchy, no claim of actual reciprocal feelings or future visits."
+  },
+  "presentation": {
+    "stage": "heartbeat, dark venue, moving penlights, white stage light, generic dedicated silhouette, member-color penlights and backlight, theatrical caption, reveal",
+    "caption": "見つけてくれて、ありがとう。",
+    "captionAttribution": "演出テキスト（本人の発言ではありません）",
+    "card": "PRISM holographic non-cheki card, member color, type emblem, compatibility index, date, no rarity"
+  }
+}
