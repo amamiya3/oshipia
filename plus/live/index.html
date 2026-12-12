@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="推しを目指して1000mのジャンプ。アイチェプラスの無料ゲーム「ライブへ迎え！」。">
+<title>ライブへ迎え！ | アイチェプラス</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#171429;color:#f4eff9;font-family:system-ui,-apple-system,sans-serif}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+nav{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(7px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 7px max(12px,env(safe-area-inset-left));font-size:14px}
+a{color:#eee4ff;text-underline-offset:3px;padding:6px 0}a:focus-visible{outline:2px solid #f5d6ff;outline-offset:3px}
+iframe{display:block;border:0;width:100%;flex:1;min-height:0;background:#171429}
+#loading{margin:0;padding:8px 12px;text-align:center;font-size:14px;background:#292138}
+#loading[hidden]{display:none}
+</style>
+</head>
+<body>
+<nav aria-label="ゲームナビゲーション"><a href="../">アイチェプラスへ戻る</a><a href="https://ato-ichidan-play-543.totalvine5.chatgpt.site/" target="_blank" rel="noopener">別画面で遊ぶ</a></nav>
+<p id="loading" role="status">ゲームを読み込んでいます。表示されない場合は「別画面で遊ぶ」をお試しください。</p>
+<iframe id="game" src="https://ato-ichidan-play-543.totalvine5.chatgpt.site/" title="ライブへ迎え！ ジャンプゲーム" allow="autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<script>
+document.getElementById('game').addEventListener('load',()=>{document.getElementById('loading').hidden=true});
+</script>
+</body>
+</html>
