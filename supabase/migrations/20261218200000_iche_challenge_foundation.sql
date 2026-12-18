@@ -19,7 +19,7 @@ create table iche_challenge_private.profiles (
 );
 create table iche_challenge_private.oshis (
  user_id uuid not null references iche_challenge_private.profiles(user_id) on delete cascade,
- idol_id uuid not null references public.iche_idols(id),
+ idol_id uuid not null, -- validated on registration; preserve history if the catalog entry is removed
  slot smallint not null check(slot between 1 and 3),
  is_public boolean not null default false,
  total_days integer not null default 0 check(total_days >= 0),
@@ -63,13 +63,13 @@ begin
  return jsonb_build_object('registered',true,'today',d,'display_name',p.display_name,'avatar',p.avatar,
  'stamp_style',p.stamp_style,'points',p.points,'is_public',p.is_public,'public_id',p.public_id,
  'streak',case when p.last_stamp_date>=d-1 then p.streak else 0 end,'max_streak',p.max_streak,
- 'stamped_today',p.last_stamp_date=d,
+ 'stamped_today',coalesce(p.last_stamp_date=d,false),
  'oshis',coalesce((select jsonb_agg(jsonb_build_object('idol_id',o.idol_id,'slot',o.slot,'available',i.published is true and g.published is true,
  'name',case when i.published and g.published then i.name else null end,'color_hex',case when i.published and g.published then i.color_hex else null end,
  'photo_url',case when i.published and g.published then i.photo_url else null end,'avatar_url',case when i.published and g.published then i.avatar_url else null end,
  'total_days',o.total_days,'streak',case when o.last_stamp_date>=d-1 then o.streak else 0 end,
  'is_public',o.is_public,'last_stamp_date',o.last_stamp_date) order by o.slot)
- from iche_challenge_private.oshis o join public.iche_idols i on i.id=o.idol_id join public.iche_groups g on g.id=i.group_id where o.user_id=u),'[]'::jsonb),
+ from iche_challenge_private.oshis o left join public.iche_idols i on i.id=o.idol_id left join public.iche_groups g on g.id=i.group_id where o.user_id=u),'[]'::jsonb),
  'stamps',coalesce((select jsonb_agg(jsonb_build_object('idol_id',s.idol_id,'date',s.stamp_date,'day',s.day_no,'style',s.stamp_style,'points',s.points_earned,'answer',s.answer) order by s.stamp_date desc) from iche_challenge_private.stamps s where s.user_id=u),'[]'::jsonb));
 end $$;
 create function iche_challenge_private.add_oshi(p_idol_id uuid) returns jsonb
