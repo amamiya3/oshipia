@@ -1,0 +1,40 @@
+insert into auth.users(id,aud,role) values ('fa19d210-beb5-4a32-ad18-be2ab7ac0011','authenticated','authenticated'),('fa19d210-beb5-4a32-ad18-be2ab7ac0012','authenticated','authenticated');
+create temp table memory_test_id as select i.id as idol_id from public.iche_idols i join public.iche_groups g on g.id=i.group_id where i.published and g.published limit 1;
+grant select on memory_test_id to authenticated,anon;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','fa19d210-beb5-4a32-ad18-be2ab7ac0011',true);
+do $test$ declare idol uuid; path text; begin
+ select idol_id into idol from memory_test_id;
+ perform public.iche_challenge_setup('mem test 123','cat','heart',idol);
+ begin perform public.iche_challenge_memory_path(idol,1); raise exception 'unstamped day permitted'; exception when others then if sqlerrm<>'stamp_not_found' then raise; end if; end;
+ perform public.iche_challenge_stamp(idol);
+ path:=public.iche_challenge_memory_path(idol,1);
+ if not iche_challenge_private.memory_allowed(path) or iche_challenge_private.memory_allowed(replace(path,'/1.jpg','/2.jpg')) then raise exception 'path check failed'; end if;
+ if iche_challenge_private.memory_allowed(replace(path,'/1.jpg','/1.png')) then raise exception 'non jpeg allowed'; end if;
+ -- Metadata-only simulation inside a rolled-back test; actual object bytes require the Storage API.
+ insert into storage.objects(bucket_id,name) values('iche-challenge-memories',path);
+ if not exists(select 1 from storage.objects where bucket_id='iche-challenge-memories' and name=path) then raise exception 'owner cannot read'; end if;
+ if not exists(select 1 from jsonb_array_elements(public.iche_challenge_state()->'stamps') s where s->>'memory_path'=path) then raise exception 'owner memory omitted'; end if;
+ begin update storage.objects set name=replace(path,'/1.jpg','/2.jpg') where bucket_id='iche-challenge-memories' and name=path; raise exception 'invalid move allowed'; exception when insufficient_privilege then null; end;
+ perform public.iche_challenge_set_visibility(true,null);
+ perform public.iche_challenge_set_visibility(true,idol);
+ if public.iche_challenge_public_profile((public.iche_challenge_state()->>'public_id')::uuid)::text like '%memory_path%' then raise exception 'public path leaked'; end if;
+ perform set_config('request.jwt.claim.sub','fa19d210-beb5-4a32-ad18-be2ab7ac0012',true);
+ perform public.iche_challenge_setup('mem test 456','cat','heart',idol);
+ perform public.iche_challenge_stamp(idol);
+ if iche_challenge_private.memory_allowed(path) then raise exception 'other user allowed'; end if;
+ if exists(select 1 from storage.objects where bucket_id='iche-challenge-memories' and name=path) then raise exception 'other user can read'; end if;
+ perform set_config('request.jwt.claim.sub','fa19d210-beb5-4a32-ad18-be2ab7ac0011',true);
+ if not exists(select 1 from storage.objects where bucket_id='iche-challenge-memories' and name=path) then raise exception 'owner memory disappeared'; end if;
+ perform set_config('request.jwt.claim.sub','fa19d210-beb5-4a32-ad18-be2ab7ac0012',true);
+ if public.iche_challenge_memory_path(idol,1)=path then raise exception 'path collision'; end if;
+end $test$;
+reset role;
+set local role anon;
+select set_config('request.jwt.claim.sub','',true);
+do $test$ begin
+ if has_function_privilege('anon','public.iche_challenge_memory_path(uuid,integer)','EXECUTE') then raise exception 'anonymous path exposed'; end if;
+end $test$;
+reset role;
+select 'Private memory path, ownership, unpublished day and public-profile privacy passed' as result;
+rollback;

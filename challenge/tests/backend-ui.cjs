@@ -19,7 +19,8 @@ case 'iche_challenge_public_profile':return {data:{display_name:'テストファ
 case 'iche_challenge_set_visibility':if(p.p_idol_id)s.oshis[0].is_public=p.p_public;else s.is_public=p.p_public;break;
 default:throw Error(n);
 }return {data:s}}};
-const ctx={document,window:{supabase:{createClient:()=>client},addEventListener(){},scrollTo(){},matchMedia(){return {matches:true}}},console,URL,fetch:async()=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(dir,'prompts.json')))}),setInterval(){},setTimeout(fn){fn()},Intl,Date};
+let sharedPayload=null;const memoryMock={async upload(c,id,day,file){s.stamps.find(r=>r.day===day).memory_path='private/'+id+'/'+day+'.jpg'},async remove(c,id,day){s.stamps.find(r=>r.day===day).memory_path=null},async shareCard(p){sharedPayload=p;return new Blob(['png'],{type:'image/png'})}};
+const ctx={document,window:{supabase:{createClient:()=>client},ICHE_MEMORY:memoryMock,addEventListener(){},scrollTo(){},matchMedia(){return {matches:true}}},console,URL,confirm:()=>true,fetch:async()=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(dir,'prompts.json')))}),setInterval(){},setTimeout(fn){fn()},Intl,Date};
 vm.createContext(ctx);for(const f of ['shop.js','backend.js','app.js'])vm.runInContext(fs.readFileSync(path.join(dir,f),'utf8'),ctx);
 const pause=()=>new Promise(r=>setImmediate(r));const html=()=>node('app').innerHTML;
 async function click(action,value){node('app').handlers.click({target:{closest:()=>({dataset:{action,value},disabled:false})}});await pause()}
@@ -32,6 +33,11 @@ function input(id,value){node('app').handlers.input({target:{id,value,setAttribu
  await click('ward-public');await click('public-global');assert.equal(s.is_public,true);await click('public-oshi','a');assert.equal(s.oshis[0].is_public,true);await click('profile-back');await click('dashboard-back');
  await click('fans-open');assert(html().includes('テストファン'));assert(!html().includes('架空'));await click('fan-profile','fan-id');assert(html().includes('テストファン'));await click('profile-back');await click('dashboard-back');
  await click('stamp');assert(html().includes('今日のお題'));input('answer','歌声が好き');await click('finish');assert.equal(s.stamps[0].answer,'歌声が好き');assert.equal(s.points,60);
+ await click('album-open');assert(html().includes('思い出アルバム'));assert(html().includes('歌声が好き'));
+ await click('album-edit','1');assert(html().includes('写真を選ぶ'));node('app').handlers.change({target:{id:'memory-file',files:[{size:1}]}});await pause();assert.equal(s.stamps[0].memory_path,'private/a/1.jpg');assert(html().includes('写真を変更'));
+ await click('share-open');await pause();assert(html().includes('共有画像のプレビュー'));assert.equal(sharedPayload.answer,'');assert(!JSON.stringify(sharedPayload).includes('private/'));
+ node('app').handlers.change({target:{id:'share-answer',checked:true}});await pause();assert.equal(sharedPayload.answer,'歌声が好き');assert(!JSON.stringify(sharedPayload).includes('private/'));
+ await click('share-back');await click('memory-remove');assert.equal(s.stamps[0].memory_path,null);await click('finish');assert(html().includes('思い出アルバム'));
  assert.equal(ctx.window.ICHE_SHOP.length,37);for(const item of ctx.window.ICHE_ALL_ITEMS)assert(fs.existsSync(path.join(dir,item.src.split('?')[0])),item.src);
  console.log('PASS: production RPC mapping, wardrobe, purchase, reward, public fans, 100 cells, stamp/answer, and asset paths (mocked API)');
 })().catch(e=>{console.error(e);process.exit(1)});

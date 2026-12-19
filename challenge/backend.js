@@ -4,6 +4,7 @@
  const KEY='sb_publishable_fl99-oNGal6Xc7r0K_i6Cw_cdOFSKaO';
  // Set an approved Turnstile site key only after configuring the provider on Supabase.
  const CAPTCHA_SITE_KEY='';
+ let captchaLoader=null,widget=null,captchaGeneration=0;
  const map={frame:{'01_star':'star','02_chain':'chain','03_cool':'cool','04_pixel':'pixel','05_zipper':'zipper','06_toast':'toast','07_clear_cross':'clear_cross','08_black_flame':'black_flame','09_mono_lace':'mono_lace','10_blue_frill':'blue_frill','11_crown_silver':'crown_silver','12_crown_gold':'crown_gold','13_crown_black':'crown_black'},cheki:{'01_iche_tribal':'iche_tribal','02_blue_frill':'blue_frill','03_jirai_black_pink':'jirai_black_pink','04_skeleton':'skeleton','05_fluffy_paw':'fluffy_paw','06_rainbow_pearl':'rainbow_pearl'},theme:{korean:'korean_minimal',silent:'silent',pixel:'retro_pixel',rose:'dark_rose',night:'night_sky',none:'default'}};
  const dbKey=(type,key)=>map[type]?.[key]||key;
  const localKey=(type,key)=>Object.keys(map[type]||{}).find(k=>map[type][k]===key)||key;
@@ -24,10 +25,15 @@
   },
   get captchaConfigured(){return !!CAPTCHA_SITE_KEY},
   async mountCaptcha(node){
+   const generation=++captchaGeneration;this.captchaToken=null;
+   if(widget!==null&&window.turnstile){window.turnstile.remove(widget);widget=null}
    if(!CAPTCHA_SITE_KEY){node.textContent='新規登録は認証設定の完了後に開始できます。';return}
-   if(!window.turnstile){await new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onload=resolve;s.onerror=reject;document.head.appendChild(s)})}
-   if(!node.isConnected)return;
-   window.turnstile.render(node,{sitekey:CAPTCHA_SITE_KEY,callback:token=>{this.captchaToken=token},'expired-callback':()=>{this.captchaToken=null},'error-callback':()=>{this.captchaToken=null}})
+   if(!window.turnstile){
+    if(!captchaLoader)captchaLoader=new Promise((resolve,reject)=>{const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.onload=resolve;s.onerror=()=>{captchaLoader=null;s.remove();reject(Error('captcha_load_failed'))};document.head.appendChild(s)});
+    await captchaLoader;
+   }
+   if(!node.isConnected||generation!==captchaGeneration)return;
+   widget=window.turnstile.render(node,{sitekey:CAPTCHA_SITE_KEY,callback:token=>{if(node.isConnected&&generation===captchaGeneration)this.captchaToken=token},'expired-callback':()=>{if(generation===captchaGeneration)this.captchaToken=null},'error-callback':()=>{if(generation===captchaGeneration)this.captchaToken=null}})
   },
   async signIn(client){if(!CAPTCHA_SITE_KEY||!this.captchaToken)throw Error('captcha_required');const token=this.captchaToken;this.captchaToken=null;const r=await client.auth.signInAnonymously({options:{captchaToken:token}});if(r.error)throw r.error;return r}
  };
