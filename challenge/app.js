@@ -62,7 +62,7 @@ function wardrobeView(){
  return '<button class="ward-item '+(active?'selected':'')+'" data-action="'+action+'" data-value="'+esc(x.id||x.key)+'" aria-pressed="'+active+'"><span class="ward-thumb '+type+'">'+(x.key==='none'?'<span class="ward-default '+type+'">'+(type==='theme'?'標準':'なし')+'</span>':type==='avatar'||type==='stamp'?art(type,x.key):'<img src="'+x.src+'" alt="" loading="lazy">')+'</span><span class="ward-name">'+esc(x.name)+'</span>'+(active?'<small class="ward-equipped">✓ 使用中</small>':'<small class="ward-use">選択する</small>')+'</button>'};
  const freeItems=free?Object.entries(free).map(([key,name])=>({key,name})): [{key:'none',name:type==='theme'?'標準テーマ':'枠なし'}];
  const avatarLabel=wardrobeName('avatar',state.avatar), stampLabel=wardrobeName('stamp',state.stamp_style);
- let html='<section class="card ward-profile"><div class="ward-profile-row">'+profileArt()+'<div class="ward-user"><h2>'+esc(state.display_name)+'</h2><small>マイページ</small></div><div class="ward-balance"><b>'+state.points.toLocaleString('ja-JP')+'</b><small> pt</small></div></div><button class="secondary ward-public" data-action="ward-public">公開プロフィール・公開設定</button><button class="secondary ward-public" data-action="album-open">思い出アルバム</button></section>';
+ let html='<section class="card ward-profile"><div class="ward-profile-row">'+profileArt()+'<div class="ward-user"><h2>'+esc(state.display_name)+'</h2><small>マイページ</small></div><div class="ward-balance"><b>'+state.points.toLocaleString('ja-JP')+'</b><small> pt</small></div></div><button class="secondary ward-public" data-action="ward-public">公開プロフィール・公開設定</button><button class="secondary ward-public" data-action="album-open">思い出アルバム</button><button class="secondary ward-public" data-action="account-open">アカウント引き継ぎ</button></section>';
  html+='<section class="card ward-section"><div class="ward-heading"><h2>着せ替え</h2><span class="ward-saved" role="status">'+esc(wardrobeMessage||'自動保存')+'</span></div><div class="ward-preview"><div class="ward-preview-cell">'+profileArt()+'<small>アイコン</small><b>'+esc(avatarLabel)+'</b></div><div class="ward-preview-cell">'+art('stamp',state.stamp_style)+'<small>スタンプ</small><b>'+esc(stampLabel)+'</b></div></div><div class="ward-summary"><span>アイコン枠 <b>'+esc(wardrobeName('frame',wardrobeCurrent('frame')))+'</b></span><span>チェキ枠 <b>'+esc(wardrobeName('cheki',wardrobeCurrent('cheki')))+'</b></span><span>テーマ <b>'+esc(wardrobeName('theme',wardrobeCurrent('theme')))+'</b></span></div><div class="ward-tabs" role="group" aria-label="アイテムの種類">'+Object.entries(wardrobeCategories).map(([k,v])=>'<button data-action="ward-cat" data-value="'+k+'" aria-pressed="'+(k===type)+'" class="'+(k===type?'active':'')+'">'+v+'</button>').join('')+'</div><div class="ward-list-heading"><h3>'+wardrobeCategories[type]+'</h3><small>'+count+' 個所持</small></div><p class="ward-help">使いたいアイテムをタップすると切り替わります。</p><h4>'+ (free?'初期アイテム':'標準設定')+'</h4><div class="ward-grid">'+freeItems.map(x=>activeCard(x,'ward-free')).join('')+'</div><h4>獲得・交換済みアイテム <small>'+owned.length+'個</small></h4>'+(owned.length?'<div class="ward-grid">'+owned.map(x=>activeCard(x,'ward-equip')).join('')+'</div>':'<div class="ward-empty">交換したアイテムがここに並びます。</div>')+'<button class="secondary ward-shop" data-action="ward-shop">ポイントショップで探す</button></section>';
  root.innerHTML=html;
 }
@@ -92,12 +92,42 @@ function nameStatus(){
 }
 function nameFeedback(){const n=nameStatus();return '<p id="name-feedback" class="name-feedback '+n.code+'" role="status">'+esc(n.text)+'</p>'}
 function stampRule(){return '<aside class="stamp-rule"><span class="rule-icon" aria-hidden="true">!</span><div><strong>スタンプは1日1人まで</strong><p>推しを最大3人登録できますが、スタンプは1日につき1人だけに押せます。</p></div></aside>'}
+
+let accountUser=null,accountMode='link',accountStage='email',accountEmail='',accountOwner=null,accountNotice='';
+function clearAccountForm(){accountStage='email';accountEmail='';accountOwner=null;accountNotice=''}
+function accountView(){
+ const api=window.ICHE_BACKEND,linked=api.isRecoverable(accountUser);
+ accent(state?.registered?current()?.color_hex:null);subtitle.textContent='アカウント引き継ぎ';
+ let html='<section class="card account-card"><h2>アカウント引き継ぎ</h2>';
+ const back='<button class="secondary" data-action="account-back">戻る</button>';
+ if(!api.recoveryEnabled){root.innerHTML=html+'<p class="muted">現在準備中です。今の端末のブラウザーのデータを削除しないようにしてください。</p>'+back+'</section>';return}
+ if(accountMode==='link'&&linked){
+  const email=accountUser.email, parts=email.split('@'), masked=parts[0].slice(0,1)+'•••@'+parts.slice(1).join('@');
+  root.innerHTML=html+'<p class="account-ready" role="status">✓ 引き継ぎ設定済み</p><p class="muted">登録メール：'+esc(masked)+'</p><p>別の端末で「データを引き継ぐ」を選ぶと、同じ記録・ポイント・交換アイテムを利用できます。</p><button class="secondary" data-action="account-signout">この端末からログアウト</button>'+back+'</section>';return;
+ }
+ html+='<p class="muted">'+(accountMode==='link'?'メールアドレスを登録すると、機種変更後も現在のデータを使えます。登録は任意です。':'設定済みのメールアドレスで、以前の記録を引き継ぎます。')+'</p>';
+ if(accountNotice)html+='<p class="notice" role="status">'+esc(accountNotice)+'</p>';
+ html+='<label for="account-email">メールアドレス</label><input class="field" id="account-email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="mail@example.com" value="'+esc(accountEmail)+'" '+(accountStage==='code'?'readonly':'')+'>';
+ if(accountStage==='email'){
+  if(accountMode==='restore')html+='<div id="recovery-captcha"></div>';
+  html+='<button class="primary" data-action="account-send">認証コードを送る</button>';
+  if(accountMode==='link')html+='<button class="secondary" data-action="account-enter-code">受け取ったコードを入力</button>';
+ }else{
+  html+='<label for="account-code">認証コード</label><input class="field" id="account-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="メールの認証コード"><button class="primary" data-action="account-verify">'+(accountMode==='link'?'登録を完了する':'データを引き継ぐ')+'</button><button class="secondary" data-action="account-resend">メールアドレスを確認・再送する</button>';
+ }
+ root.innerHTML=html+back+'</section>';
+ const node=document.getElementById('recovery-captcha');if(node)api.mountCaptcha(node).catch(()=>{node.textContent='認証の読み込みに失敗しました。再読み込みしてください。'});
+}
+function accountInputEmail(){const field=document.getElementById('account-email');const value=field?.value.trim()||'';if(!field?.checkValidity()||!value||value.length>254){error('正しいメールアドレスを入力してください。');return null}return value}
+function accountProblem(e){const code=e?.code||'',msg=String(e?.message||'');error(/recovery_account_changed/.test(msg)?'現在のアカウントが変わっています。画面を閉じて確認してください。':/recovery_no_profile/.test(msg)?'引き継げる100日チャレンジの記録を確認できませんでした。':/recovery_not_confirmed/.test(msg)?'メールの確認が完了していません。入力内容を確認してください。':/recovery_captcha|captcha/i.test(msg)?'認証チェックを完了してから送信してください。':/recovery_already_linked/.test(msg)?'すでに引き継ぎ設定がされています。画面を開き直してください。':/rate_limit/.test(code)||e?.status===429?'時間をおいてからもう一度送信してください。':/otp_expired|invalid_otp|validation_failed/.test(code)?'認証コードが無効か期限切れです。再送してお試しください。':'操作を完了できませんでした。メール・コード・通信状態を確認してください。')}
+async function accountRun(fn){if(busy)return;busy=true;error('');root.setAttribute('aria-busy','true');root.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){accountProblem(e)}finally{busy=false;root.removeAttribute('aria-busy');render()}}
+
 function setupView(){accent(null);subtitle.textContent='推しとすごす、100日の記録。';let html='<div class="steps">'+labels.map((l,i)=>'<span class="'+(i===step?'active':'')+'"><b>'+ (i<step?'✓':i+1)+'</b>'+l+'</span>').join('')+'</div><div class="card">';
-if(step===0)html+='<h2 class="step-title">ニックネームを設定</h2><p class="muted center">他の人と被らないユーザーネームを設定してね。</p><input id="nickname" class="field" aria-label="ニックネーム" maxlength="24" value="'+esc(form.display_name)+'" placeholder="ニックネーム" aria-describedby="name-feedback">'+nameFeedback()+'<p class="privacy">記録は匿名アカウントに保存されます。ブラウザーのデータ削除や機種変更でアクセスできなくなる場合があります。プロフィールは初期状態では非公開です。</p>'+actions('つぎへ',false,nameStatus().code!=='available');
+if(step===0)html+='<h2 class="step-title">ニックネームを設定</h2><p class="muted center">他の人と被らないユーザーネームを設定してね。</p><input id="nickname" class="field" aria-label="ニックネーム" maxlength="24" value="'+esc(form.display_name)+'" placeholder="ニックネーム" aria-describedby="name-feedback">'+nameFeedback()+'<p class="privacy">記録は匿名アカウントに保存されます。引き継ぎ設定をするまでは、機種変更やブラウザーのデータ削除でアクセスできなくなることがあります。プロフィールは初期状態では非公開です。</p>'+actions('つぎへ',false,nameStatus().code!=='available');
 if(step===1)html+='<h2 class="step-title">アイコンを選ぶ</h2><div class="choices">'+Object.entries(avatars).map(([k,n])=>'<button class="choice '+(form.avatar===k?'selected':'')+'" data-action="avatar" data-value="'+k+'" aria-pressed="'+(form.avatar===k)+'">'+art('avatar',k)+n+'</button>').join('')+'</div>'+actions('つぎへ');
 if(step===2)html+='<h2 class="step-title">スタンプを選ぶ</h2><p class="muted center">カレンダーに貼るスタンプ。</p><div class="choices stamp-choices">'+Object.entries(styles).map(([k,n])=>'<button class="choice '+(form.stamp_style===k?'selected':'')+'" data-action="style" data-value="'+k+'" aria-pressed="'+(form.stamp_style===k)+'">'+art('stamp',k)+n+'</button>').join('')+'</div>'+actions('つぎへ');
 if(step===3)html+='<h2 class="step-title">推しを選ぶ</h2><p class="muted center">あとから3人まで追加できます。</p>'+stampRule()+idolPicker()+'<div id="captcha-slot"></div>'+actions('チャレンジを始める',true,!form.idol_id);
-root.innerHTML=html+'</div>';if(step===3){const node=document.getElementById('captcha-slot');if(node)client.auth.getSession().then(r=>{if(!r.data.session)window.ICHE_BACKEND.mountCaptcha(node).catch(()=>{node.textContent='認証の読み込みに失敗しました。再読み込みしてください。'})})}}
+root.innerHTML=html+'</div>'+(step===0?'<button class="secondary account-entry" data-action="account-restore">以前のデータを引き継ぐ</button>':'');if(step===3){const node=document.getElementById('captcha-slot');if(node)client.auth.getSession().then(r=>{if(!r.data.session)window.ICHE_BACKEND.mountCaptcha(node).catch(()=>{node.textContent='認証の読み込みに失敗しました。再読み込みしてください。'})})}}
 function addView(){accent(null);subtitle.textContent='推しを追加する';root.innerHTML='<div class="card"><h2 class="step-title">推しを追加する</h2>'+stampRule()+idolPicker()+'<button class="primary" data-action="add-confirm" '+(!form.idol_id?'disabled':'')+'>追加する</button><button class="secondary" data-action="cancel">100日チャレンジに戻る</button></div>'}
 function calendar(o){const total=o.total_days||0;const stamps=new Map(state.stamps.filter(s=>s.idol_id===o.idol_id).map(s=>[s.day,s]));return '<div class="calendar" aria-label="100日のスタンプ記録">'+Array.from({length:100},(_,i)=>{const n=i+1,s=stamps.get(n);return '<div class="cell '+(s?'done ':'')+(milestones.includes(n)?'mile ':'')+(n===total+1?'next':'')+'" aria-label="'+n+'日目'+(s?' 記録済み':'')+'">'+(s?stampImg(s.style):'')+'<span>'+n+'</span></div>'}).join('')+'</div>'}
 function dashboard(){const o=current();if(!o){root.innerHTML='<div class="card">推しの記録がありません。</div>';return}accent(o.color_hex);subtitle.textContent='推しとすごす、100日の記録。';const todayStamp=state.stamps.find(s=>s.date===state.today);const done=state.stamped_today;const canStamp=!done&&o.available;let html='<div class="dashboard-tools"><button class="profile-mini" data-action="my-profile">'+profileArt()+'<span>'+esc(state.display_name)+'<small>プロフィール</small></span></button><button data-action="shop-open" class="shop-entry">ポイントショップ <small>iCHÉ. STORE</small></button></div><div class="tabbar">'+state.oshis.map(x=>'<button class="tab '+(selected===x.idol_id?'selected':'')+'" data-action="tab" data-value="'+esc(x.idol_id)+'" aria-pressed="'+(selected===x.idol_id)+'"><span class="name">'+esc(x.name||'非公開の推し')+'</span><small>DAY '+String(x.total_days).padStart(2,'0')+'</small></button>').join('')+(state.oshis.length<3?'<button class="tab add" data-action="add"><b>＋</b><small>推しを追加 ('+state.oshis.length+'/3)</small></button>':'')+'</div><div class="card"><button class="hero idol-link" data-action="idol-open" aria-label="推しのプロフィールを見る">'+portrait(o)+'<div><h2>'+esc(o.name||'非公開の推し')+'との100日</h2><div class="day">DAY '+String(o.total_days).padStart(2,'0')+' <small>/ 100</small></div></div><span class="idol-link-label">プロフィールを見る</span></button><button class="fan-shortcut" data-action="fans-open">応援中のファン一覧を見る</button>';
@@ -136,7 +166,7 @@ async function shareImage(){if(!shareBlob||!shareURL)return;const file=new File(
 function updateNav(){
  const visible=!!state?.registered&&!['setup','loading','error'].includes(screen);
  nav.hidden=!visible;document.body.dataset.nav=visible?'visible':'hidden';
- const active=screen==='shop'?'shop':(screen==='mypage'||screen==='fan-profile'&&fanProfile==='self')?'profile':'dashboard';
+ const active=screen==='shop'?'shop':(screen==='mypage'||screen==='account'||screen==='fan-profile'&&fanProfile==='self')?'profile':'dashboard';
  nav.innerHTML=[['dashboard','100日','チャレンジ'],['shop','ポイント','ショップ'],['profile','マイ','ページ']].map(([key,top,bottom])=>'<button class="nav-tab '+(key===active?'active':'')+'" data-nav="'+key+'" '+(key===active?'aria-current="page"':'')+' aria-label="'+top+bottom+'"><span class="nav-symbol '+key+'" aria-hidden="true"></span><span class="nav-label">'+top+'<br>'+bottom+'</span></button>').join('');
 }
 function goNav(key){
@@ -147,7 +177,7 @@ function goNav(key){
 }
 nav.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b)goNav(b.dataset.nav)});
 official.addEventListener('click',e=>{if(screen!=='answer'||!answerRecord)return;e.preventDefault();if(busy)return;run(async()=>{await saveCurrentAnswer();answerRecord=null;screen='dashboard';window.location.assign(official.href)})});
-function render(){releasePhotos();if(screen!=='share'&&shareURL)releaseShare();document.body.dataset.theme=state?.registered?state.equipped?.theme||'default':'default';if(screen==='idol')idolView();else if(screen==='fans')fansView();else if(screen==='fan-profile')fanProfileView();else if(screen==='mypage')wardrobeView();else if(screen==='shop')shopView();else if(screen==='setup')setupView();else if(screen==='add')addView();else if(screen==='dashboard')dashboard();else if(screen==='answer')answerView();else if(screen==='album')albumView();else if(screen==='share')shareView();else if(screen==='error')root.innerHTML='<div class="card error-card"><p>読み込みに失敗しました。</p><button class="primary" data-action="retry">再読み込みする</button></div>';if(state?.suspended&&['dashboard','mypage','shop','answer','album','add'].includes(screen))root.insertAdjacentHTML('afterbegin','<div class="card notice" role="alert">利用停止中です。記録・アイテムは保持されますが、スタンプ・交換・編集はできません。</div>');updateNav();if(screen==='album'||screen==='answer')hydratePhotos();if(renderedScreen!==screen){renderedScreen=screen;window.scrollTo?.(0,0)}}
+function render(){releasePhotos();if(screen!=='share'&&shareURL)releaseShare();document.body.dataset.theme=state?.registered?state.equipped?.theme||'default':'default';if(screen==='idol')idolView();else if(screen==='fans')fansView();else if(screen==='fan-profile')fanProfileView();else if(screen==='mypage')wardrobeView();else if(screen==='shop')shopView();else if(screen==='setup')setupView();else if(screen==='account')accountView();else if(screen==='add')addView();else if(screen==='dashboard')dashboard();else if(screen==='answer')answerView();else if(screen==='album')albumView();else if(screen==='share')shareView();else if(screen==='error')root.innerHTML='<div class="card error-card"><p>読み込みに失敗しました。</p><button class="primary" data-action="retry">再読み込みする</button></div>';if(state?.suspended&&['dashboard','mypage','shop','answer','album','add'].includes(screen))root.insertAdjacentHTML('afterbegin','<div class="card notice" role="alert">利用停止中です。記録・アイテムは保持されますが、スタンプ・交換・編集はできません。</div>');updateNav();if(screen==='album'||screen==='answer')hydratePhotos();if(renderedScreen!==screen){renderedScreen=screen;window.scrollTo?.(0,0)}}
 function playStamp(rec){
  const milestone=milestones.includes(rec.day), count=milestone?52:36;
  const colors=['#ff70ac','#ffd45c','#a58bff','#7ad8e8','#ff9e70','#8bdfac','var(--accent)'];
@@ -170,6 +200,28 @@ root.addEventListener('change',e=>{
  if(e.target.id==='share-answer'&&screen==='share'){shareAnswer=e.target.checked;releaseShare();render();void makeShare()}
 });
 root.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b||busy||b.disabled)return;const a=b.dataset.action,v=b.dataset.value;error('');
+if(a==='account-open'&&state?.registered){clearAccountForm();accountMode='link';accountUser=null;accountRun(async()=>{screen='account';if(window.ICHE_BACKEND.recoveryEnabled)accountUser=await window.ICHE_BACKEND.accountUser(client)});return}
+if(a==='account-restore'&&!state?.registered){clearAccountForm();accountMode='restore';accountUser=null;screen='account';render();return}
+if(a==='account-back'){clearAccountForm();accountUser=null;screen=state?.registered?'mypage':'setup';render();return}
+if(a==='account-resend'){accountStage='email';accountNotice='';render();return}
+if(a==='account-send'||a==='account-enter-code'){
+ const email=accountInputEmail();if(!email)return;
+ accountEmail=email;
+ accountRun(async()=>{const api=window.ICHE_BACKEND;
+ if(a==='account-enter-code'){if(accountMode!=='link')return;const u=await api.accountUser(client);if(!u?.is_anonymous)throw Error('recovery_already_linked');accountOwner=u.id}
+ else if(accountMode==='link')accountOwner=await api.requestLink(client,email);
+ else await api.requestRestore(email);
+ accountStage='code';accountNotice=a==='account-enter-code'?'受け取ったコードを入力してください。':'認証メールを確認してください。届かない場合は迷惑メールも確認してください。';});return
+}
+if(a==='account-verify'){
+ const token=document.getElementById('account-code')?.value.trim()||'';
+ if(!/^\d{6,10}$/.test(token)){error('認証コードを入力してください。');return}
+ accountRun(async()=>{const result=await window.ICHE_BACKEND.verifyRecovery(client,accountEmail,token,accountMode,accountOwner);
+ sync(result.profile);accountUser=result.user;clearAccountForm();accountMode='link';screen='account';});return
+}
+if(a==='account-signout'&&state?.registered&&confirm('この端末からログアウトしますか？ 引き継ぎ設定済みのメールで再ログインできます。')){
+ accountRun(async()=>{await window.ICHE_BACKEND.signOutRecoverable(client);releasePhotos();releaseShare();sync({registered:false});answerRecord=null;answerText='';shopItem=null;publicFans=[];viewedProfile=null;fanProfile=null;selected=null;clearAccountForm();accountUser=null;step=0;form.display_name='';form.idol_id=null;screen='setup';await loadCatalog()});return
+}
 if(a==='album-open'){albumLimit=10;screen='album';render();return}
 if(a==='album-tab'){selected=v;albumLimit=10;render();return}
 if(a==='album-more'){albumLimit+=10;render();return}

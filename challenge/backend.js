@@ -4,6 +4,7 @@
  const KEY='sb_publishable_fl99-oNGal6Xc7r0K_i6Cw_cdOFSKaO';
  // Set an approved Turnstile site key only after configuring the provider on Supabase.
  const CAPTCHA_SITE_KEY='';
+ const RECOVERY_ENABLED=false;
  let captchaLoader=null,widget=null,captchaGeneration=0;
  const map={frame:{'01_star':'star','02_chain':'chain','03_cool':'cool','04_pixel':'pixel','05_zipper':'zipper','06_toast':'toast','07_clear_cross':'clear_cross','08_black_flame':'black_flame','09_mono_lace':'mono_lace','10_blue_frill':'blue_frill','11_crown_silver':'crown_silver','12_crown_gold':'crown_gold','13_crown_black':'crown_black'},cheki:{'01_iche_tribal':'iche_tribal','02_blue_frill':'blue_frill','03_jirai_black_pink':'jirai_black_pink','04_skeleton':'skeleton','05_fluffy_paw':'fluffy_paw','06_rainbow_pearl':'rainbow_pearl'},theme:{korean:'korean_minimal',silent:'silent',pixel:'retro_pixel',rose:'dark_rose',night:'night_sky',none:'default'}};
  const dbKey=(type,key)=>map[type]?.[key]||key;
@@ -22,6 +23,54 @@
    const {data,error}=await client.rpc('iche_challenge_'+name,args);if(error)throw error;
    if(['fans','public_profile'].includes(name))return data;
    return data?.state?{...data,state:this.state(data.state)}:this.state(data)
+  },
+
+  // Enable only after production SMTP, both OTP templates, CAPTCHA, and device testing are complete.
+  get recoveryEnabled(){return RECOVERY_ENABLED&&!!CAPTCHA_SITE_KEY},
+  async accountUser(client){const {data,error}=await client.auth.getUser();if(error)throw error;return data.user},
+  isRecoverable(user){return !!(user&&!user.is_anonymous&&user.email&&user.email_confirmed_at)},
+  recoveryClient(){return window.supabase.createClient(API,KEY,{auth:{storageKey:'iche-recovery-transient',persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}})},
+  async requestLink(client,email){
+   if(!this.recoveryEnabled)throw Error('recovery_unavailable');
+   const user=await this.accountUser(client);
+   if(!user?.is_anonymous||user.email_confirmed_at)throw Error('recovery_already_linked');
+   const profile=await this.rpc(client,'state');if(!profile?.registered)throw Error('recovery_no_profile');
+   const {error}=await client.auth.updateUser({email});if(error)throw error;
+   return user.id;
+  },
+  async requestRestore(email){
+   if(!this.recoveryEnabled||!this.captchaToken)throw Error('recovery_captcha');
+   const token=this.captchaToken;this.captchaToken=null;
+   const temp=this.recoveryClient();
+   const {error}=await temp.auth.signInWithOtp({email,options:{shouldCreateUser:false,captchaToken:token}});
+   // Do not expose whether an address exists. Rate limits and connectivity failures remain actionable.
+   if(error&&!(error.code==='user_not_found'||error.code==='signup_disabled'||error.code==='otp_disabled'))throw error;
+  },
+  async verifyRecovery(client,email,token,mode,expectedId){
+   if(!this.recoveryEnabled)throw Error('recovery_unavailable');
+   const existing=await client.auth.getSession();if(existing.error)throw existing.error;
+   const before=existing.data.session?.user?.id||null;
+   if(mode==='link'&&(!expectedId||before!==expectedId))throw Error('recovery_account_changed');
+   if(mode==='restore'&&before&&(await this.rpc(client,'state'))?.registered)throw Error('recovery_account_changed');
+   const temp=this.recoveryClient();
+   const {data,error}=await temp.auth.verifyOtp({email,token,type:mode==='link'?'email_change':'email'});
+   if(error)throw error;
+   if(!data.session)throw Error('recovery_not_confirmed');
+   const user=await this.accountUser(temp);
+   if(!this.isRecoverable(user)||user.email.toLowerCase()!==email.toLowerCase()||(mode==='link'&&user.id!==expectedId))throw Error('recovery_not_confirmed');
+   const profile=await this.rpc(temp,'state');if(!profile?.registered)throw Error('recovery_no_profile');
+   const current=await client.auth.getSession();if(current.error)throw current.error;
+   if((current.data.session?.user?.id||null)!==before)throw Error('recovery_account_changed');
+   if(mode==='restore'&&before&&(await this.rpc(client,'state'))?.registered)throw Error('recovery_account_changed');
+   const adopted=await client.auth.setSession({access_token:data.session.access_token,refresh_token:data.session.refresh_token});
+   if(adopted.error)throw adopted.error;
+   if(adopted.data.user?.id!==user.id)throw Error('recovery_account_changed');
+   return {user,profile};
+  },
+  async signOutRecoverable(client){
+   if(!this.recoveryEnabled)throw Error('recovery_unavailable');
+   const user=await this.accountUser(client);if(!this.isRecoverable(user))throw Error('recovery_not_confirmed');
+   const {error}=await client.auth.signOut({scope:'local'});if(error)throw error;
   },
   get captchaConfigured(){return !!CAPTCHA_SITE_KEY},
   async mountCaptcha(node){
