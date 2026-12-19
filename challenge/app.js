@@ -95,31 +95,35 @@ function stampRule(){return '<aside class="stamp-rule"><span class="rule-icon" a
 
 let accountUser=null,accountMode='link',accountStage='email',accountEmail='',accountOwner=null,accountNotice='';
 function clearAccountForm(){accountStage='email';accountEmail='';accountOwner=null;accountNotice=''}
+
 function accountView(){
- const api=window.ICHE_BACKEND,linked=api.isRecoverable(accountUser);
+ const api=window.ICHE_BACKEND,linked=api.isRecoverable(accountUser),canRecover=api.canRecover(accountUser);
  accent(state?.registered?current()?.color_hex:null);subtitle.textContent='アカウント引き継ぎ';
  let html='<section class="card account-card"><h2>アカウント引き継ぎ</h2>';
  const back='<button class="secondary" data-action="account-back">戻る</button>';
- if(!api.recoveryEnabled){root.innerHTML=html+'<p class="muted">現在準備中です。今の端末のブラウザーのデータを削除しないようにしてください。</p>'+back+'</section>';return}
- if(accountMode==='link'&&linked){
-  const email=accountUser.email, parts=email.split('@'), masked=parts[0].slice(0,1)+'•••@'+parts.slice(1).join('@');
-  root.innerHTML=html+'<p class="account-ready" role="status">✓ 引き継ぎ設定済み</p><p class="muted">登録メール：'+esc(masked)+'</p><p>別の端末で「データを引き継ぐ」を選ぶと、同じ記録・ポイント・交換アイテムを利用できます。</p><button class="secondary" data-action="account-signout">この端末からログアウト</button>'+back+'</section>';return;
- }
- html+='<p class="muted">'+(accountMode==='link'?'メールアドレスを登録すると、機種変更後も現在のデータを使えます。登録は任意です。':'設定済みのメールアドレスで、以前の記録を引き継ぎます。')+'</p>';
+ if(accountMode==='link'&&canRecover)html+='<p class="account-ready" role="status">✓ 引き継ぎ設定済み</p><p>別の端末でも連携済みのアカウントで記録・アイテムを引き継げます。</p>';
+ else html+='<p class="muted">'+(accountMode==='link'?'機種変更に備えて、普段使っているアカウントを連携できます。連携は任意です。':'以前連携したアカウントを選んで、記録を引き継ぎましょう。')+'</p>';
  if(accountNotice)html+='<p class="notice" role="status">'+esc(accountNotice)+'</p>';
- html+='<label for="account-email">メールアドレス</label><input class="field" id="account-email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="mail@example.com" value="'+esc(accountEmail)+'" '+(accountStage==='code'?'readonly':'')+'>';
- if(accountStage==='email'){
-  if(accountMode==='restore')html+='<div id="recovery-captcha"></div>';
-  html+='<button class="primary" data-action="account-send">認証コードを送る</button>';
-  if(accountMode==='link')html+='<button class="secondary" data-action="account-enter-code">受け取ったコードを入力</button>';
- }else{
-  html+='<label for="account-code">認証コード</label><input class="field" id="account-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="メールの認証コード"><button class="primary" data-action="account-verify">'+(accountMode==='link'?'登録を完了する':'データを引き継ぐ')+'</button><button class="secondary" data-action="account-resend">メールアドレスを確認・再送する</button>';
+ html+='<div class="social-buttons">'+[['x','X'],['google','Google']].map(([p,label])=>{
+  const isLinked=accountMode==='link'&&api.linkedSocial(accountUser,p),enabled=api.socialEnabled(p);
+  return '<button class="social-button social-'+p+'" data-action="account-social" data-value="'+p+'" '+(!enabled||isLinked?'disabled':'')+'><span class="social-mark" aria-hidden="true">'+(p==='x'?'𝕏':'G')+'</span><span>'+label+(isLinked?' 連携済み':accountMode==='link'?'と連携':'で引き継ぐ')+'</span>'+(isLinked?'<small>✓</small>':!enabled?'<small>準備中</small>':'')+'</button>';
+ }).join('')+'</div>';
+ if(!api.anySocialEnabled&&!api.recoveryEnabled)html+='<p class="muted">現在準備中です。今の端末のブラウザーのデータを削除しないようにしてください。</p>';
+ if(api.recoveryEnabled){
+ if(accountMode==='link'&&linked){const parts=accountUser.email.split('@'),masked=parts[0].slice(0,1)+'•••@'+parts.slice(1).join('@');html+='<p class="muted">メール連携：'+esc(masked)+'</p>'}
+ else if(accountMode==='restore'||accountUser?.is_anonymous){
+  html+='<details class="account-email-option" '+(accountStage==='code'?'open':'')+'><summary>メールアドレスで'+(accountMode==='link'?'連携':'引き継ぐ')+'</summary><div class="account-email-fields"><label for="account-email">メールアドレス</label><input class="field" id="account-email" type="email" autocomplete="email" inputmode="email" maxlength="254" placeholder="mail@example.com" value="'+esc(accountEmail)+'" '+(accountStage==='code'?'readonly':'')+'>';
+  if(accountStage==='email'){if(accountMode==='restore')html+='<div id="recovery-captcha"></div>';html+='<button class="primary" data-action="account-send">認証コードを送る</button>';if(accountMode==='link')html+='<button class="secondary" data-action="account-enter-code">受け取ったコードを入力</button>'}
+  else html+='<label for="account-code">認証コード</label><input class="field" id="account-code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="メールの認証コード"><button class="primary" data-action="account-verify">'+(accountMode==='link'?'登録を完了する':'データを引き継ぐ')+'</button><button class="secondary" data-action="account-resend">メールアドレスを確認・再送する</button>';
+  html+='</div></details>';
  }
+ }
+ if(accountMode==='link'&&canRecover)html+='<button class="secondary" data-action="account-signout">この端末からログアウト</button>';
  root.innerHTML=html+back+'</section>';
  const node=document.getElementById('recovery-captcha');if(node)api.mountCaptcha(node).catch(()=>{node.textContent='認証の読み込みに失敗しました。再読み込みしてください。'});
 }
 function accountInputEmail(){const field=document.getElementById('account-email');const value=field?.value.trim()||'';if(!field?.checkValidity()||!value||value.length>254){error('正しいメールアドレスを入力してください。');return null}return value}
-function accountProblem(e){const code=e?.code||'',msg=String(e?.message||'');error(/recovery_account_changed/.test(msg)?'現在のアカウントが変わっています。画面を閉じて確認してください。':/recovery_no_profile/.test(msg)?'引き継げる100日チャレンジの記録を確認できませんでした。':/recovery_not_confirmed/.test(msg)?'メールの確認が完了していません。入力内容を確認してください。':/recovery_captcha|captcha/i.test(msg)?'認証チェックを完了してから送信してください。':/recovery_already_linked/.test(msg)?'すでに引き継ぎ設定がされています。画面を開き直してください。':/rate_limit/.test(code)||e?.status===429?'時間をおいてからもう一度送信してください。':/otp_expired|invalid_otp|validation_failed/.test(code)?'認証コードが無効か期限切れです。再送してお試しください。':'操作を完了できませんでした。メール・コード・通信状態を確認してください。')}
+function accountProblem(e){const code=e?.code||'',msg=String(e?.message||'');error(/social_cancelled/.test(msg)?'認証を中断しました。もう一度お試しください。':/social_missing_flow/.test(msg)?'連携を開始したブラウザーでやり直してください。':/social_identity_mismatch|identity_already_exists/.test(msg+' '+code)?'アカウントの連携を確認できませんでした。別のユーザーに連携済みの場合は統合できません。':/social_unavailable/.test(msg)?'現在準備中です。':/recovery_account_changed/.test(msg)?'現在のアカウントが変わっています。画面を閉じて確認してください。':/recovery_no_profile/.test(msg)?'引き継げる100日チャレンジの記録を確認できませんでした。':/recovery_not_confirmed/.test(msg)?'メールの確認が完了していません。入力内容を確認してください。':/recovery_captcha|captcha/i.test(msg)?'認証チェックを完了してから送信してください。':/recovery_already_linked/.test(msg)?'すでに引き継ぎ設定がされています。画面を開き直してください。':/rate_limit/.test(code)||e?.status===429?'時間をおいてからもう一度送信してください。':/otp_expired|invalid_otp|validation_failed/.test(code)?'認証コードが無効か期限切れです。再送してお試しください。':'操作を完了できませんでした。認証情報・通信状態を確認してください。')}
 async function accountRun(fn){if(busy)return;busy=true;error('');root.setAttribute('aria-busy','true');root.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn()}catch(e){accountProblem(e)}finally{busy=false;root.removeAttribute('aria-busy');render()}}
 
 function setupView(){accent(null);subtitle.textContent='推しとすごす、100日の記録。';let html='<div class="steps">'+labels.map((l,i)=>'<span class="'+(i===step?'active':'')+'"><b>'+ (i<step?'✓':i+1)+'</b>'+l+'</span>').join('')+'</div><div class="card">';
@@ -200,10 +204,14 @@ root.addEventListener('change',e=>{
  if(e.target.id==='share-answer'&&screen==='share'){shareAnswer=e.target.checked;releaseShare();render();void makeShare()}
 });
 root.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b||busy||b.disabled)return;const a=b.dataset.action,v=b.dataset.value;error('');
-if(a==='account-open'&&state?.registered){clearAccountForm();accountMode='link';accountUser=null;accountRun(async()=>{screen='account';if(window.ICHE_BACKEND.recoveryEnabled)accountUser=await window.ICHE_BACKEND.accountUser(client)});return}
+if(a==='account-open'&&state?.registered){clearAccountForm();accountMode='link';accountUser=null;accountRun(async()=>{screen='account';if(window.ICHE_BACKEND.recoveryEnabled||window.ICHE_BACKEND.anySocialEnabled)accountUser=await window.ICHE_BACKEND.accountUser(client)});return}
 if(a==='account-restore'&&!state?.registered){clearAccountForm();accountMode='restore';accountUser=null;screen='account';render();return}
 if(a==='account-back'){clearAccountForm();accountUser=null;screen=state?.registered?'mypage':'setup';render();return}
 if(a==='account-resend'){accountStage='email';accountNotice='';render();return}
+if(a==='account-social'){
+ if(!window.ICHE_BACKEND.socialEnabled(v))return;
+ accountRun(async()=>{const url=await window.ICHE_BACKEND.startSocial(client,v,accountMode);window.location.assign(url)});return
+}
 if(a==='account-send'||a==='account-enter-code'){
  const email=accountInputEmail();if(!email)return;
  accountEmail=email;
@@ -219,7 +227,7 @@ if(a==='account-verify'){
  accountRun(async()=>{const result=await window.ICHE_BACKEND.verifyRecovery(client,accountEmail,token,accountMode,accountOwner);
  sync(result.profile);accountUser=result.user;clearAccountForm();accountMode='link';screen='account';});return
 }
-if(a==='account-signout'&&state?.registered&&confirm('この端末からログアウトしますか？ 引き継ぎ設定済みのメールで再ログインできます。')){
+if(a==='account-signout'&&state?.registered&&confirm('この端末からログアウトしますか？ 連携済みのアカウントで再ログインできます。')){
  accountRun(async()=>{await window.ICHE_BACKEND.signOutRecoverable(client);releasePhotos();releaseShare();sync({registered:false});answerRecord=null;answerText='';shopItem=null;publicFans=[];viewedProfile=null;fanProfile=null;selected=null;clearAccountForm();accountUser=null;step=0;form.display_name='';form.idol_id=null;screen='setup';await loadCatalog()});return
 }
 if(a==='album-open'){albumLimit=10;screen='album';render();return}
@@ -276,7 +284,7 @@ if(a==='stamp'){if(state.stamped_today||!current()?.available)return;const id=se
 if(a==='open-answer'){openAnswer(state.stamps.find(s=>s.idol_id===selected&&s.date===state.today));render();return}
 if(a==='finish'){run(async()=>{await saveCurrentAnswer();screen=answerReturn;answerRecord=null});return}
 });
-async function init(){try{if(!window.supabase)throw new Error('SDK unavailable');client=window.ICHE_BACKEND.createClient();const res=await fetch('./prompts.json');if(!res.ok)throw new Error('prompts unavailable');prompts=await res.json();const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){sync(await rpc('state'));if(state.registered){screen='dashboard';render();return}}await loadCatalog();screen='setup';render()}catch(e){showProblem(e);screen='error';render()}}
+async function init(){try{if(!window.supabase)throw new Error('SDK unavailable');client=window.ICHE_BACKEND.createClient();let socialResult=null,socialError=null;try{socialResult=await window.ICHE_BACKEND.finishSocial(client)}catch(e){socialError=e}const res=await fetch('./prompts.json');if(!res.ok)throw new Error('prompts unavailable');prompts=await res.json();const {data,error}=await client.auth.getSession();if(error)throw error;if(data.session){sync(await rpc('state'));if(state.registered){if(socialResult||socialError){clearAccountForm();accountMode='link';accountUser=await window.ICHE_BACKEND.accountUser(client);accountNotice=socialResult?(socialResult.provider==='x'?'X':'Google')+' の連携・認証が完了しました。':'';screen='account';render();if(socialError)accountProblem(socialError);return}screen='dashboard';render();return}}await loadCatalog();screen=socialError?'account':'setup';if(socialError){accountMode='restore';accountProblem(socialError)}render()}catch(e){showProblem(e);screen='error';render()}}
 // Refresh server-side Japan date on re-entry, but never discard an in-progress answer.
 async function refresh(){if(busy||screen!=='dashboard')return;busy=true;try{sync(await rpc('state'));render()}catch(e){showProblem(e)}finally{busy=false}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});setInterval(()=>{if(document.visibilityState==='visible'&&state?.today!==new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()))refresh()},30000);
