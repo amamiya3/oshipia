@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "iCHÉ. 100日推しチャレンジ",
+  "short_name": "100日チャレンジ",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#faf9fc",
+  "theme_color": "#faf9fc",
+  "icons": [
+    {
+      "src": "./media/avatars/sparkle.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
