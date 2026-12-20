@@ -42,3 +42,27 @@
 
 /plus/*
   Cache-Control: no-store, max-age=0, must-revalidate
+
+/challenge
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/challenge/
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/challenge/index.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/challenge/fans
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/challenge/fans.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/challenge/*.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/challenge/style.css
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/challenge/prompts.json
+  Cache-Control: no-store, max-age=0, must-revalidate
