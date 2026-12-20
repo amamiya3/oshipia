@@ -66,3 +66,7 @@
 
 /challenge/prompts.json
   Cache-Control: no-store, max-age=0, must-revalidate
+
+/challenge/manifest.webmanifest
+  Cache-Control: no-store, max-age=0, must-revalidate
+  Content-Type: application/manifest+json; charset=utf-8
