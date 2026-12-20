@@ -2,10 +2,10 @@ const vm=require('node:vm'),fs=require('fs'),assert=require('node:assert/strict'
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
 const sessionStorage=storage(),localStorage=storage(),RETURN='https://iche-jp.pages.dev/challenge/index.html';
 const location={href:RETURN,assign(u){this.assigned=u}},history={replaceState(a,b,url){location.href=new URL(url,location.href).href}};
-let requests=[],identity='google';
+let requests=[],identity='google',anonymous=false,userId='test-user';
 const response=body=>new Response(JSON.stringify(body),{status:200});
-const token=()=>({access_token:'test-token',refresh_token:'test-refresh',expires_in:3600,user:{id:'test-user'}});
-const fetch=async(url,opts)=>{requests.push({url,opts});if(url.includes('grant_type=pkce')||url.includes('grant_type=refresh_token'))return response(token());if(url.endsWith('/user'))return response({id:'test-user',identities:[{provider:identity}],is_anonymous:false});if(url.includes('/logout'))return new Response(null,{status:204});if(url.includes('/rpc/'))return response({registered:true});throw Error('Unexpected request')};
+const token=()=>({access_token:'test-token',refresh_token:'test-refresh',expires_in:3600,user:{id:userId,is_anonymous:anonymous}});
+const fetch=async(url,opts)=>{requests.push({url,opts});if(url.includes('grant_type=pkce')||url.includes('grant_type=refresh_token'))return response(token());if(url.endsWith('/signup')){anonymous=true;return response(token())}if(url.includes('/user/identities/authorize?'))return response({url:'https://accounts.google.com/o/oauth2/v2/auth?test=1'});if(url.endsWith('/user'))return response({id:userId,identities:anonymous?[]:[{provider:identity}],is_anonymous:anonymous});if(url.includes('/logout'))return new Response(null,{status:204});if(url.includes('/rpc/'))return response({registered:true});throw Error('Unexpected request')};
 const context=()=>{const ctx={window:{},sessionStorage,localStorage,location,history,navigator:{},crypto:webcrypto,TextEncoder,btoa,fetch,URL,URLSearchParams,Date,Blob,AbortController,setTimeout,clearTimeout};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(__dirname,'../auth.js'),'utf8'),ctx);return ctx.window.ICHE_AUTH};
 (async()=>{let api=context(),c=api.createClient();assert.equal((await c.auth.getSession()).data.session,null);
 await api.start();const u=new URL(location.assigned);assert.equal(u.searchParams.get('provider'),'google');assert.equal(u.searchParams.get('redirect_to'),RETURN);assert.equal(u.searchParams.get('code_challenge_method'),'s256');
@@ -19,5 +19,13 @@ await c.auth.signOut();assert.equal((await c.auth.getSession()).data.session,nul
 location.href=RETURN+'?error=access_denied';await assert.rejects(api.finish(),/social_cancelled/);assert.equal(location.href,RETURN);
 location.href=RETURN+'?code=unrelated';await assert.rejects(api.finish(),/social_missing_flow/);
 await api.start();identity='email';location.href=RETURN+'?code=test-code';await assert.rejects(api.finish(),/social_identity_mismatch/);assert.equal((await c.auth.getSession()).data.session,null);
+identity='google';location.href=RETURN;
+const guest=await api.guest();assert.equal(guest.user.is_anonymous,true);assert.equal(guest.user.id,'test-user');const signupCount=requests.filter(r=>r.url.endsWith('/signup')).length;
+await api.guest();assert.equal(requests.filter(r=>r.url.endsWith('/signup')).length,signupCount);
+await api.start(true);assert.match(location.assigned,/accounts.google.com/);assert.equal(requests.at(-1).opts.headers.Authorization,'Bearer test-token');
+location.href=RETURN+'?error=access_denied';await assert.rejects(api.finish(),/social_cancelled/);assert.equal((await c.auth.getSession()).data.session.user.is_anonymous,true);
+await api.start(true);anonymous=false;userId='unrelated-user';location.href=RETURN+'?code=wrong-user';await assert.rejects(api.finish(),/social_identity_mismatch/);assert.equal((await c.auth.getSession()).data.session.user.id,'test-user');
+userId='test-user';anonymous=true;await api.start(true);anonymous=false;location.href=RETURN+'?code=linked';await api.finish();assert.equal((await c.auth.getSession()).data.session.user.is_anonymous,false);assert.equal((await c.auth.getSession()).data.session.user.id,'test-user');
+console.log('PASS guest sign-in, session reuse, linking cancellation, identity mismatch preservation and UID retention');
 console.log('PASS production OAuth callback, persistent session, refresh, account isolation, logout, cancellation and invalid identity (mocked network)');
 })().catch(e=>{console.error(e);process.exit(1)});
