@@ -5,7 +5,7 @@ const document={getElementById:node,documentElement:node('html'),body:node('body
 const catalog=[{id:'a',name:'推しA',color_hex:'#aa78dc'},{id:'b',name:'推しB',color_hex:'#5195cf'}];
 let s={registered:false,today:'2026-12-19'},lastCall=null;
 function oshi(id){return {...catalog.find(x=>x.id===id),idol_id:id,available:true,total_days:0,streak:0,is_public:false}}
-const client={auth:{async getSession(){return {data:{session:{}}}}},from(){return {select(){return this},eq(){return this},order(){return this},async limit(){return {data:catalog}}}},async rpc(n,p){
+const client={auth:{async getSession(){return {data:{session:{}}}},async getUser(){return {data:{user:{identities:[{provider:'google'}]}}}}},from(){return {select(){return this},eq(){return this},order(){return this},async limit(){return {data:catalog}}}},async rpc(n,p){
 lastCall={n,p};
 switch(n){
 case 'iche_challenge_state':return {data:s};
@@ -20,15 +20,15 @@ case 'iche_challenge_set_visibility':if(p.p_idol_id)s.oshis[0].is_public=p.p_pub
 default:throw Error(n);
 }return {data:s}}};
 let sharedPayload=null;const memoryMock={async upload(c,id,day,file){s.stamps.find(r=>r.day===day).memory_path='private/'+id+'/'+day+'.jpg'},async remove(c,id,day){s.stamps.find(r=>r.day===day).memory_path=null},async shareCard(p){sharedPayload=p;return new Blob(['png'],{type:'image/png'})}};
-const ctx={document,window:{supabase:{createClient:()=>client},ICHE_MEMORY:memoryMock,addEventListener(){},scrollTo(){},matchMedia(){return {matches:true}}},console,URL,confirm:()=>true,fetch:async()=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(dir,'prompts.json')))}),setInterval(){},setTimeout(fn){fn()},Intl,Date};
+const ctx={document,window:{ICHE_AUTH:{createClient:()=>client,finish:async()=>{}},supabase:{createClient:()=>client},ICHE_MEMORY:memoryMock,addEventListener(){},scrollTo(){},matchMedia(){return {matches:true}}},console,URL,confirm:()=>true,fetch:async()=>({ok:true,json:async()=>JSON.parse(fs.readFileSync(path.join(dir,'prompts.json')))}),setInterval(){},setTimeout(fn){fn()},Intl,Date};
 vm.createContext(ctx);for(const f of ['shop.js','backend.js','app.js'])vm.runInContext(fs.readFileSync(path.join(dir,f),'utf8'),ctx);
 const pause=()=>new Promise(r=>setImmediate(r));const html=()=>node('app').innerHTML;
 async function click(action,value){node('app').handlers.click({target:{closest:()=>({dataset:{action,value},disabled:false})}});await pause()}
 function input(id,value){node('app').handlers.input({target:{id,value,setAttribute(){}}})}
 (async()=>{
- await pause();assert(html().includes('ニックネームを設定'));assert(html().includes('以前のデータを引き継ぐ'));await click('account-restore');assert(html().includes('現在準備中'));assert(html().includes('Googleで引き継ぐ'));assert(html().includes('Xで引き継ぐ'));await click('account-back');assert(html().includes('ニックネームを設定'));input('nickname','543');await click('next');await click('avatar','cat');await click('next');await click('style','sparkle');await click('next');await click('idol','a');await click('next');assert.equal((html().match(/class="cell /g)||[]).length,100);
+ await pause();assert(html().includes('ニックネームを設定'));assert(html().includes('ニックネームを設定'));input('nickname','543');await click('next');await click('avatar','cat');await click('next');await click('style','sparkle');await click('next');await click('idol','a');await click('next');assert.equal((html().match(/class="cell /g)||[]).length,100);
  await click('shop-open');assert(!html().includes('試遊用'));await click('shop-cat','avatar');await click('shop-detail','avatar-blackcat');await click('shop-buy');assert.equal(s.points,50);await click('shop-dismiss');await click('shop-close');
- await click('my-profile');assert(html().includes('着せ替え'));await click('account-open');assert(html().includes('現在準備中'));assert(html().includes('Googleと連携'));assert(html().includes('Xと連携'));await click('account-back');assert(html().includes('着せ替え'));assert(html().includes('黒猫'));await click('ward-equip','avatar-blackcat');assert.equal(s.avatar,'blackcat');await click('ward-free','bear');assert.equal(s.avatar,'bear');assert.equal(s.points,50);
+ await click('my-profile');assert(html().includes('着せ替え'));await click('account-open');assert(html().includes('Googleでログイン中'));assert(!html().includes('Xと連携'));await click('account-back');assert(html().includes('着せ替え'));assert(html().includes('黒猫'));await click('ward-equip','avatar-blackcat');assert.equal(s.avatar,'blackcat');await click('ward-free','bear');assert.equal(s.avatar,'bear');assert.equal(s.points,50);
  await click('ward-cat','frame');assert(html().includes('シルバークラウン'));await click('ward-equip','frame-11_crown_silver');assert.equal(s.frame,'crown_silver');await click('ward-cat','stamp');await click('ward-free','heart');assert.equal(s.stamp_style,'heart');
  await click('ward-public');await click('public-global');assert.equal(s.is_public,true);await click('public-oshi','a');assert.equal(s.oshis[0].is_public,true);await click('profile-back');await click('dashboard-back');
  await click('fans-open');assert(html().includes('テストファン'));assert(!html().includes('架空'));await click('fan-profile','fan-id');assert(html().includes('テストファン'));await click('profile-back');await click('dashboard-back');
