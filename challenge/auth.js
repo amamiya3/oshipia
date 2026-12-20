@@ -6,11 +6,11 @@ const RETURN='https://iche-jp.pages.dev/challenge/index.html';
 const read=k=>{try{return JSON.parse((k===SESSION?localStorage:sessionStorage).getItem(k)||'null')}catch{return null}};
 const b64=b=>btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 let refreshing=null,activeUser=null;
-async function request(path,{method='GET',body,access,headers={},blob=false}={}){
- const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),15000);
+async function request(path,{method='GET',body,access,headers={},blob=false,timeoutMs=15000}={}){
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),timeoutMs);
  try{
  const r=await fetch(API+path,{method,signal:ctrl.signal,headers:{apikey:KEY,...(access?{Authorization:'Bearer '+access}:{}),...(body&&!(body instanceof Blob)?{'Content-Type':'application/json'}:{}),...headers},body:body==null?undefined:body instanceof Blob?body:JSON.stringify(body)});
- if(!r.ok){let error={};try{error=await r.json()}catch{}const e=Error(error.message||error.msg||error.error_description||'通信エラー ('+r.status+')');e.code=error.code||error.error_code;e.status=r.status;throw e}
+ if(!r.ok){let error={};try{error=await r.json()}catch{}const e=Error(error.message||error.msg||error.error_description||(typeof error.error==='string'?error.error:'')||'通信エラー ('+r.status+')');e.code=error.code||error.error_code;e.status=r.status;throw e}
  if(blob)return await r.blob();if(r.status===204)return null;const t=await r.text();return t?JSON.parse(t):null;
  }finally{clearTimeout(timeout)}
 }
@@ -43,6 +43,14 @@ window.ICHE_AUTH={
   if(read(SESSION))throw Error('session_changed');
   const saved=save(s);activeUser=saved.user.id;return saved
  },
+ async withdraw(){
+  const id=activeUser;
+  const response=await request('/functions/v1/iche-challenge-withdraw',{method:'POST',access:await access(),body:{confirmation:'退会'},timeoutMs:90000});
+  if(response?.deleted!==true)throw Error('withdraw_failed');
+  if(read(SESSION)?.user?.id===id)localStorage.removeItem(SESSION);
+  if(activeUser===id)activeUser=null;
+  sessionStorage.removeItem(PENDING);
+ },
  async start(link=false){
   const verifier=b64(crypto.getRandomValues(new Uint8Array(32)));
   const challenge=b64(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(verifier))));
@@ -56,11 +64,11 @@ window.ICHE_AUTH={
  },
  async finish(){
   const u=new URL(location.href),p=u.searchParams,hash=new URLSearchParams(u.hash.slice(1));
-  const code=p.get('code'),failed=p.has('error')||p.has('error_code')||hash.has('error');
+  const code=p.get('code'),failed=p.has('error')||p.has('error_code')||hash.has('error')||hash.has('error_code');
   if(!code&&!failed)return;
   const pending=read(PENDING);sessionStorage.removeItem(PENDING);
   history.replaceState(null,'',u.pathname);
-  if(failed||!code)throw Error('social_cancelled');
+  if(failed||!code){const reason=['error','error_code','error_description'].map(k=>p.get(k)||hash.get(k)||'').join(' ');throw Error(/email_exists|user_already_exists|identity_already_exists|already (?:been registered|registered|exists)/i.test(reason)?'social_email_conflict':/access_denied|cancelled|canceled/i.test(reason)?'social_cancelled':'social_provider_failed')}
   if(!pending||typeof pending.verifier!=='string'||!Number.isFinite(pending.created)||Date.now()-pending.created>900000||Date.now()<pending.created)throw Error('social_missing_flow');
   if(pending.linkUser&&read(SESSION)?.user?.id!==pending.linkUser)throw Error('session_changed');
   if(!pending.linkUser&&read(SESSION))throw Error('session_changed');
