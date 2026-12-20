@@ -27,21 +27,54 @@
  function lines(x,value,width,max){const result=[];let line='';const chars=[...clean(value)];let truncated=false;for(let i=0;i<chars.length;i++){const proposed=line+chars[i];if(x.measureText(proposed).width>width&&line){result.push(line);line=chars[i];if(result.length===max){truncated=true;break}}else line=proposed}if(result.length<max&&line)result.push(line);if(truncated&&result.length){let last=result[max-1];while(last.length&&x.measureText(last+'…').width>width)last=[...last].slice(0,-1).join('');result[max-1]=last+'…'}return result}
  const STYLES=new Set(['paw','check','sparkle','heart','crown','mooncloud','diamond','ghost','saturn','lightning','music','star','gamepad','cross','wings']);
  async function shareCard({idolName,totalDays,streak,stamps,day,prompt,answer,color,date}){
-  const c=makeCanvas(1200,800),x=c.getContext('2d');const hue=/^#[0-9a-f]{6}$/i.test(color||'')?color:'#a18ac6';
-  x.fillStyle='#f9f7fc';x.fillRect(0,0,1200,800);x.fillStyle=hue+'25';rounded(x,24,24,1152,752,34);x.fillStyle='#fff';rounded(x,42,42,1116,716,28);
-  x.fillStyle='#514663';x.font='bold 36px sans-serif';x.fillText('iCHÉ.  100日推しチャレンジ',75,94);
-  x.fillStyle='#756980';x.font='22px sans-serif';x.fillText(clean(date),76,135);
-  x.fillStyle='#322b3b';x.font='bold 36px sans-serif';lines(x,clean(idolName)+'との100日',430,2).forEach((t,i)=>x.fillText(t,75,200+i*45));
-  x.fillStyle=hue;x.font='bold 94px sans-serif';x.fillText(String(Math.max(0,totalDays||0)),72,332);
-  x.fillStyle='#6e6279';x.font='bold 26px sans-serif';x.fillText('/ 100 日',75,378);
-  x.fillStyle='#322b3b';x.font='bold 28px sans-serif';x.fillText('連続 '+(streak||0)+'日',76,426);
-  const records=new Map(stamps.filter(s=>Number.isInteger(s.day)&&s.day>=1&&s.day<=100&&STYLES.has(s.style)).map(s=>[s.day,s.style]));
+  const c=makeCanvas(1200,1200),x=c.getContext('2d');
+  const hue=/^#[0-9a-f]{6}$/i.test(color||'')?color:'#a18ac6';
+  const rgb=hue.slice(1).match(/../g).map(v=>parseInt(v,16));
+  const tone=(base,p)=>'#'+rgb.map((v,i)=>Math.round(v*p+base[i]*(1-p)).toString(16).padStart(2,'0')).join('');
+  const light=tone([255,255,255],.12),soft=tone([255,255,255],.24),ink=tone([35,28,47],.30);
+  const font=' "Hiragino Sans", "Noto Sans CJK JP", "Yu Gothic", sans-serif';
+  const text=(v,a,b,size,weight=500,color='#322b3b')=>{x.font=weight+' '+size+'px'+font;x.fillStyle=color;x.fillText(v,a,b)};
+  const wrap=(v,a,b,width,size,lineHeight,max,weight=500,color='#322b3b')=>{x.font=weight+' '+size+'px'+font;x.fillStyle=color;lines(x,v,width,max).forEach((t,i)=>x.fillText(t,a,b+i*lineHeight))};
+  // Square card: large day and text first, compact progress calendar second.
+  x.fillStyle=light;x.fillRect(0,0,1200,1200);
+  x.fillStyle='#fff';rounded(x,26,26,1148,1148,40);
+  x.fillStyle=light;rounded(x,48,48,1104,260,32);
+  x.fillStyle=soft;rounded(x,61,61,10,234,5);
+  text('iCHÉ.',92,104,34,800,ink);
+  text('100日推しチャレンジ',222,101,25,600,ink);
+  x.textAlign='right';text(clean(date),1107,101,24,500,ink);x.textAlign='start';
+  wrap(clean(idolName)+'との100日',92,163,1015,37,43,1,700);
+  const dayText=String(Math.max(0,day||0)).padStart(2,'0');
+  text('DAY',92,269,55,700,ink);
+  text(dayText,245,279,104,800,ink);
+  x.textAlign='right';text('連続 '+(streak||0)+' 日',1107,260,30,600,ink);x.textAlign='start';
+
+  x.fillStyle='#f6f4f8';rounded(x,48,326,1104,190,24);
+  x.fillStyle=ink;rounded(x,72,348,54,43,12);
+  x.textAlign='center';text('Q',99,381,29,800,'#fff');x.textAlign='start';
+  text('今日のお題',142,381,28,700,ink);
+  wrap(prompt||'今日も応援おつかれさま！',75,433,1046,44,49,2,700);
+  x.fillStyle=light;rounded(x,48,532,1104,256,24);
+  x.fillStyle=ink;rounded(x,72,554,54,43,12);
+  x.textAlign='center';text('A',99,587,29,800,'#fff');x.textAlign='start';
+  text('回答',142,587,28,700,ink);
+  if(clean(answer)){wrap(answer,75,638,1046,40,44,4,500)}
+  else{text('回答は画像に含めていません',75,650,30,500,'#746a80')}
+
+  text('100日スタンプカレンダー',68,834,29,700,ink);
+  x.textAlign='right';text((totalDays||0)+' / 100 日',1131,834,30,700,ink);x.textAlign='start';
+  const records=new Map((stamps||[]).filter(s=>Number.isInteger(s.day)&&s.day>=1&&s.day<=100&&STYLES.has(s.style)).map(s=>[s.day,s.style]));
   const images=new Map();await Promise.all([...new Set(records.values())].map(async style=>{try{images.set(style,await loadImage('media/stamps/'+style+'.png?v=4'))}catch{images.set(style,null)}}));
-  const left=566,top=142,sz=45,gap=6;for(let n=1;n<=100;n++){const a=left+(n-1)%10*(sz+gap),b=top+Math.floor((n-1)/10)*(sz+gap);x.fillStyle=records.has(n)?hue+'24':'#f3f0f7';rounded(x,a,b,sz,sz,10);if(records.has(n)){const img=images.get(records.get(n));if(img)x.drawImage(img,a+1,b+1,sz-2,sz-2);else{x.fillStyle=hue;x.font='bold 27px sans-serif';x.fillText('✓',a+10,b+31)}}else{x.fillStyle='#80748e';x.font='15px sans-serif';x.textAlign='center';x.fillText(String(n),a+sz/2,b+28);x.textAlign='start'}}
-  x.fillStyle='#f4f1f8';rounded(x,66,470,460,232,22);x.fillStyle='#6c5b87';x.font='bold 25px sans-serif';x.fillText('DAY '+String(day).padStart(2,'0')+' のお題',86,510);
-  x.fillStyle='#322b3b';x.font='bold 24px sans-serif';lines(x,prompt||'今日も応援おつかれさま！',420,3).forEach((t,i)=>x.fillText(t,86,544+i*28));
-  if(answer){x.fillStyle='#6a5d77';x.font='21px sans-serif';lines(x,answer,420,3).forEach((t,i)=>x.fillText(t,86,635+i*26))}
-  x.fillStyle='#756980';x.font='18px sans-serif';x.fillText('まだ知らないキミに。 iCHÉ.',75,738);
+  const left=70,top=858,sz=47,gap=6;
+  for(let n=1;n<=100;n++){
+   const a=left+(n-1)%20*(sz+gap),b=top+Math.floor((n-1)/20)*(sz+gap);
+   x.fillStyle=records.has(n)?soft:'#f3f0f7';rounded(x,a,b,sz,sz,9);
+   if(n===day){x.strokeStyle=ink;x.lineWidth=2;x.stroke()}
+   if(records.has(n)){const img=images.get(records.get(n));if(img)x.drawImage(img,a+2,b+2,sz-4,sz-4);else{x.textAlign='center';text('✓',a+sz/2,b+33,30,800,ink);x.textAlign='start'}}
+   else{x.textAlign='center';text(String(n),a+sz/2,b+30,19,500,'#80748e');x.textAlign='start'}
+  }
+  text('まだ知らないキミに。 iCHÉ.',70,1149,23,500,ink);
+  x.textAlign='right';text('iche-jp.pages.dev',1130,1149,22,500,ink);x.textAlign='start';
   return toBlob(c,'image/png');
  }
  window.ICHE_MEMORY={upload,download,remove,shareCard};
