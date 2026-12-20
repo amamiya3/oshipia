@@ -216,3 +216,13 @@ body[data-theme=pixel] .ward-item,body[data-theme=pixel] .ward-tabs button{borde
 .manual-link-row{display:grid;gap:6px;padding:12px 0;border-top:1px solid #a18ac633}
 .manual-link-row p{margin:4px 0}
 .manual-mypage{margin-bottom:12px}
+
+/* First-run guide and always-available help. */
+.challenge-help-button{display:grid;place-items:center;align-content:center;gap:1px;min-width:48px;min-height:48px;flex:0 0 48px;padding:4px;color:var(--btn-ink);background:linear-gradient(var(--btn-top),var(--btn-bottom));border:1px solid var(--btn-edge);border-radius:13px;box-shadow:0 3px 0 var(--btn-edge);font-weight:750}
+.challenge-help-button>span{font-size:21px;line-height:1.1}.challenge-help-button small{font-size:10px;white-space:nowrap}
+.guide-card h2{text-align:center;margin:2px 0 8px;font-size:21px}.guide-intro{text-align:center;margin:0 0 18px;font-size:14px}
+.guide-list{list-style:none;margin:18px 0;padding:0;display:grid;gap:12px}.guide-item{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:15px}
+.guide-icon{display:grid;place-items:center;width:54px;height:54px;background:var(--tint);border-radius:15px;font-size:32px;line-height:1;color:var(--accent);font-weight:700}.guide-icon img{width:44px;height:44px;object-fit:contain}
+.guide-item h3{font-size:15px;margin:0 0 5px;line-height:1.4}.guide-item p,.guide-tip,.guide-faq p{font-size:13px;line-height:1.65;margin:0}.guide-tip{padding:11px 12px;border:1px solid var(--line);border-radius:12px;margin:4px 0 16px}
+.guide-faq{margin-top:22px}.guide-faq>h3{font-size:16px;margin:0 0 9px}.guide-faq details{border-top:1px solid var(--line);padding:0}.guide-faq summary{font-size:14px;line-height:1.5;font-weight:650;padding:14px 4px;cursor:pointer}.guide-faq p{padding:0 5px 14px}.guide-card .primary{margin-top:18px}
+@media(max-width:360px){.challenge-help-button{flex-basis:44px;min-width:44px}.guide-item{grid-template-columns:44px 1fr;gap:8px;padding:10px}.guide-icon{width:42px;height:42px}.guide-icon img{width:35px;height:35px}}
