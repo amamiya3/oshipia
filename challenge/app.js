@@ -165,9 +165,16 @@ function albumView(){
 function releasePhotos(){photoEpoch++;for(const u of photoURLs)URL.revokeObjectURL(u);photoURLs=[]}
 function hydratePhotos(){const epoch=photoEpoch;for(const img of root.querySelectorAll('[data-memory-path]')){const path=img.dataset.memoryPath;window.ICHE_MEMORY.download(client,path).then(blob=>{if(epoch!==photoEpoch||!img.isConnected)return;const u=URL.createObjectURL(blob);photoURLs.push(u);img.src=u;img.hidden=false;const label=img.closest('button')?.querySelector('.memory-loading');if(label)label.hidden=true}).catch(()=>{if(epoch===photoEpoch&&img.isConnected){const label=img.closest('button')?.querySelector('.memory-loading');if(label)label.textContent='画像を読み込めませんでした。'}})}}
 function releaseShare(){shareEpoch++;if(shareURL)URL.revokeObjectURL(shareURL);shareURL=null;shareBlob=null}
+function shareCaption(){
+ const o=state.oshis.find(x=>x.idol_id===shareRec?.idol_id);
+ return (o?.name||'推し')+'との100日推しチャレンジ DAY '+shareRec.day+'\n#アイチェ #100日推しチャレンジ\nhttps://iche-jp.pages.dev/challenge/';
+}
+function shareFile(){return new File([shareBlob],'iche-day-'+shareRec.day+'.png',{type:'image/png'})}
+function nativeFileShare(file){try{return typeof navigator.share==='function'&&navigator.canShare?.({files:[file]})===true}catch{return false}}
 function shareView(){
- subtitle.textContent='共有画像を作る';const o=state.oshis.find(x=>x.idol_id===shareRec?.idol_id);
- root.innerHTML='<div class="sub-header"><button class="secondary" data-action="share-back">戻る</button><h2>Xシェア</h2></div><div class="card share-card"><h3>DAY '+esc(shareRec?.day)+' の記録</h3><label class="share-toggle"><input type="checkbox" id="share-answer" '+(shareAnswer?'checked':'')+'>回答も画像に載せる</label><p class="notice">思い出の写真は画像に含まれません。回答は任意で共有できます。</p>'+(shareURL?'<img class="share-preview" src="'+shareURL+'" alt="共有画像のプレビュー"><button class="primary" data-action="share-image">画像を共有・保存する</button><a class="secondary share-x" href="https://x.com/intent/tweet?text='+encodeURIComponent((o?.name||'推し')+'との100日推しチャレンジ DAY '+shareRec.day+' #アイチェ #100日推しチャレンジ')+'" target="_blank" rel="noopener noreferrer">Xで投稿する</a><p class="muted">Xの投稿画面で保存した画像を添付できます。</p>':'<p class="loading">画像を作成中…</p>')+'</div>';
+ subtitle.textContent='画像付きでシェア';
+ const ready=!!(shareURL&&shareBlob),native=ready&&typeof File==='function'&&nativeFileShare(shareFile());
+ root.innerHTML='<div class="sub-header"><button class="secondary" data-action="share-back">戻る</button><h2>Xシェア</h2></div><div class="card share-card"><h3>DAY '+esc(shareRec?.day)+' の記録</h3><label class="share-toggle"><input type="checkbox" id="share-answer" '+(shareAnswer?'checked':'')+'>回答も画像に載せる</label><p class="notice">思い出の写真は画像に含まれません。回答は任意で共有できます。</p>'+(ready?'<img class="share-preview" src="'+shareURL+'" alt="共有画像のプレビュー"><button class="primary" data-action="'+(native?'share-image':'share-download')+'">'+(native?'画像付きでシェアする':'画像を保存する')+'</button><p class="muted">'+(native?'共有メニューからXを選んでね。投稿画面で画像と文章を確認してから投稿してください。':'画像を保存してから下の手順でXへ添付してください。')+'</p><p id="share-status" role="status" class="notice" hidden></p><details id="share-manual" class="share-manual" '+(native?'':'open')+'><summary>うまく共有できない場合・手動で投稿</summary>'+(native?'<button class="secondary" data-action="share-download">画像を保存する</button>':'')+'<label class="muted" for="share-caption">投稿文</label><textarea class="field" id="share-caption" rows="3" readonly>'+esc(shareCaption())+'</textarea><button class="secondary" data-action="share-copy">投稿文をコピー</button><a class="secondary share-x" href="https://x.com/intent/tweet?text='+encodeURIComponent(shareCaption())+'" target="_blank" rel="noopener noreferrer">Xを開く（画像は手動添付）</a><p class="notice">保存した画像をXの写真ボタンから選んでね。</p></details>':'<p class="loading">画像を作成中…</p>')+'</div>';
 }
 async function makeShare(){
  releaseShare();const epoch=shareEpoch;const r=shareRec,o=state.oshis.find(x=>x.idol_id===r?.idol_id);if(!r||!o)return;
@@ -176,7 +183,19 @@ async function makeShare(){
 }
 function startShare(rec,from){if(!rec)return;shareRec=rec;shareFrom=from;shareAnswer=false;screen='share';render();void makeShare()}
 async function saveCurrentAnswer(){if(answerRecord?.day<=100){const id=answerRecord.idol_id,day=answerRecord.day;sync(await rpc('save_answer',{p_idol_id:id,p_day:day,p_answer:answerText}));answerRecord=state.stamps.find(r=>r.idol_id===id&&r.day===day)||answerRecord}}
-async function shareImage(){if(!shareBlob||!shareURL)return;const file=new File([shareBlob],'iche-day-'+shareRec.day+'.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})&&navigator.share){try{await navigator.share({files:[file],title:'iCHÉ. 100日推しチャレンジ'});return}catch(e){if(e.name==='AbortError')return}}const a=document.createElement('a');a.href=shareURL;a.download=file.name;a.click()}
+function shareStatus(message,open=false){const el=document.getElementById('share-status');if(el){el.textContent=message;el.hidden=false}if(open){const details=document.getElementById('share-manual');if(details)details.open=true}}
+function downloadShare(){if(!shareBlob||!shareURL)return;const a=document.createElement('a');a.href=shareURL;a.download='iche-day-'+shareRec.day+'.png';a.click();shareStatus('画像を保存する操作を開始しました。保存先を確認し、Xで添付してください。',true)}
+async function copyShare(){try{await navigator.clipboard.writeText(shareCaption());shareStatus('投稿文をコピーしました。')}catch{const field=document.getElementById('share-caption');field?.focus?.();field?.select?.();shareStatus('投稿文を長押ししてコピーしてください。',true)}}
+async function shareImage(){
+ if(!shareBlob||!shareURL)return;
+ const file=shareFile();
+ if(!nativeFileShare(file)){shareStatus('この端末は画像の直接共有に対応していません。画像を保存してXへ添付してください。',true);return}
+ try{
+  await navigator.share({files:[file],text:shareCaption()});
+  shareStatus('共有先で画像と投稿文を確認してください。文章が入らない場合は投稿文をコピーできます。',true);
+ }catch(e){if(e.name==='AbortError')return;shareStatus('画像の共有ができませんでした。下の手順で保存・投稿してください。',true)}
+}
+
 
 function updateNav(){
  const visible=!!state?.registered&&!['setup','loading','error','tutorial','help'].includes(screen);
@@ -243,6 +262,8 @@ if(a==='share-today'&&screen==='dashboard'){const rec=state.stamps.find(s=>s.ido
 if(a==='share-open'&&answerRecord){run(async()=>{await saveCurrentAnswer();startShare(answerRecord,'answer')});return}
 if(a==='share-back'){releaseShare();screen=shareFrom;render();return}
 if(a==='share-image'){void shareImage();return}
+if(a==='share-download'&&screen==='share'){downloadShare();return}
+if(a==='share-copy'&&screen==='share'){void copyShare();return}
 
 if(a==='dashboard-back'){screen='dashboard';render();return}
 if(a==='idol-open'&&current()?.manual_unlinked){return}if(a==='idol-open'){screen='idol';render();return}
