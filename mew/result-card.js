@@ -58,7 +58,7 @@ export function paintResultCard(g,{theme:t,profile:p,role,axes,tags,nickname,ani
   rr(g,px,py,tw,34,16,soft,edge,.7);txt(g,label,px+14,py+17,'600 21px '+sans,ink);px+=tw+8;
  }
  if(nickname?.trim())fitted(g,nickname.trim(),x,800,w,27,18,600,muted);
- txt(g,'#ミュー診断  #アイチェ  #動物性格診断',x,830,'bold 24px '+sans,deep);
+ txt(g,'#ミュー診断  #アイチェ  #地下アイドル',x,830,'bold 24px '+sans,deep);
 }
 
 // Pair-share edition: two color-coded figurines, with the relationship as the main result.
@@ -85,7 +85,7 @@ export function paintPairCard(g,{left,right,leftRole,rightRole,result,animalLeft
  txt(g,'×',600,395,'bold 58px Georgia','#716287','center');
  fitted(g,result.name,600,713,1080,50,32,800,ink,'center',serif);
  g.font='600 24px '+sans;const intro=lines(g,result.intro,1040);intro.slice(0,3).forEach((line,i)=>txt(g,line,600,763+i*33,'600 24px '+sans,muted,'center'));
- txt(g,'#ミュー診断  #アイチェ  #動物性格診断',600,853,'700 24px '+sans,ink,'center');
+ txt(g,'#ミュー診断  #アイチェ  #地下アイドル',600,853,'700 24px '+sans,ink,'center');
 }
 
 // Square social edition: large character and type name, designed for feed-size reading.
@@ -123,10 +123,10 @@ export function paintSocialCard(g,{theme:t,profile:p,role,axes,nickname,animal})
  g.fillStyle='#ffffff30';g.fillRect(75,1060,1050,1);
  if(nickname?.trim()){
   fitted(g,nickname.trim(),80,1100,520,30,21,700,'#faf7ff');
-  txt(g,'#ミュー診断',1120,1100,'700 30px '+sans,light,'right');
+  txt(g,'#ミュー診断  #地下アイドル',1120,1100,'700 30px '+sans,light,'right');
   txt(g,'あなたは何タイプ？',1120,1143,'600 26px '+sans,'#d3cadd','right');
  }else{
   txt(g,'あなたは何タイプ？',80,1113,'700 35px '+sans,'#faf7ff');
-  txt(g,'#ミュー診断',1120,1113,'700 31px '+sans,light,'right');
+  txt(g,'#ミュー診断  #地下アイドル',1120,1113,'700 31px '+sans,light,'right');
  }
 }
