@@ -582,3 +582,15 @@ body{background:var(--bg)}
 .invite-result-head .invite-tie-notice{font-weight:500;font-size:14px;line-height:1.6;color:var(--muted)}
 .return-iche{font-size:13px;color:#d8c9ef;text-decoration:underline;text-underline-offset:3px;padding:8px 5px}
 footer .return-iche{display:inline-block;margin-top:7px;font-size:14px}
+
+/* One-time, optional invitation after an idol initiates sharing. */
+.listing-offer{box-sizing:border-box;width:min(calc(100% - 32px),390px);max-height:calc(100% - 32px);overflow:auto;padding:0;border:1px solid #8876a6;border-radius:22px;background:linear-gradient(145deg,#373141,#282530);color:#f7f2ff;box-shadow:0 20px 70px #08060c9c;text-align:center}
+.listing-offer::backdrop{background:#08060db0;backdrop-filter:blur(3px)}
+.listing-offer-inner{padding:24px 22px}
+.listing-offer-inner>img{display:block;width:110px;height:auto;margin:0 auto 12px}
+.listing-offer-kicker{font-size:13px;font-weight:650;letter-spacing:.03em;color:#e3d5fc;margin:0 0 10px}
+.listing-offer h2{margin:0 0 12px;font:800 clamp(21px,6vw,27px)/1.45 -apple-system,BlinkMacSystemFont,sans-serif;color:#faf7ff;letter-spacing:-.03em}
+.listing-offer-inner>p:not(.listing-offer-kicker){font-size:15px;line-height:1.8;margin:0 0 20px;color:#e3ddea}
+.listing-offer-cta{display:block;padding:15px 12px;border-radius:12px;background:#ded0f7;color:#281d39;text-decoration:none;font-size:16px;font-weight:800;box-shadow:0 4px 0 #8a74b1}
+.listing-offer-close{display:block;width:100%;margin:14px 0 0;padding:11px 8px;border:0;background:transparent;color:#ded6e9;font-family:inherit;font-size:14px;font-weight:600;line-height:1.4;min-height:44px;cursor:pointer}
+.listing-offer a:focus-visible,.listing-offer button:focus-visible{outline:2px solid #f6e7ff;outline-offset:3px}

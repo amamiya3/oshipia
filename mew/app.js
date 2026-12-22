@@ -143,7 +143,7 @@ function setTab(tab){root.querySelectorAll('[data-result-tab]').forEach(el=>el.s
  $('#invite-message').textContent=inviteMessage;
  on('#invite-copy',()=>copyInvite(ownLink(t.id)));on('#invite-copy-text',()=>copyInvite(inviteText,'招待文とリンクをコピーしました！'));on('#invite-x',()=>postX(inviteText));on('#leave-invite',()=>clearInvite(true));
  root.querySelectorAll('[data-share-format]').forEach(el=>el.onclick=()=>{state.shareFormat=el.dataset.shareFormat;save();root.querySelectorAll('[data-share-format]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));drawShare(s,t,p)});
- $('#nickname').oninput=e=>{state.nickname=e.target.value;save();drawShare(s,t,p)};on('#again',()=>{if(confirm('現在の結果を消して新しく診断しますか？')){state=null;save();home()}});on('#top',home);on('#result-catalog',()=>catalog(state.role,null,true));on('#download',download);on('#share-native',share);on('#x',()=>window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText()),'_blank','noopener'));drawShare(s,t,p)}
+ $('#nickname').oninput=e=>{state.nickname=e.target.value;save();drawShare(s,t,p)};on('#again',()=>{if(confirm('現在の結果を消して新しく診断しますか？')){state=null;save();home()}});on('#top',home);on('#result-catalog',()=>catalog(state.role,null,true));on('#download',download);on('#share-native',share);on('#x',()=>postX(shareText()));drawShare(s,t,p)}
 function shareText(){const s=resultData(),p=P(s.chosen.id,state.role);return '私は'+s.chosen.name+'タイプ'+(s.axes.every(a=>a.tied)?'（参考タイプ）':s.axes.some(a=>a.tied)?'（一部同点）':'')+'！ '+p.label+'\n私との相性を診断してみてね！\n#ミュー診断 #アイチェ #地下アイドル\n'+ownLink(s.chosen.id)}
 async function drawShare(s,t,p){
  const gen=++shareGeneration,c=$('#share');if(!c)return;
@@ -170,10 +170,25 @@ async function drawShare(s,t,p){
  }
 }
 
-function postX(text){window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener')}
+const listingOfferKey='iche-mew-listing-offer-v1';
+let listingOfferShown=false;
+function offerIdolListing(){
+ if(screen!=='result'||state?.role!=='idol'||listingOfferShown)return;
+ try{if(localStorage.getItem(listingOfferKey)==='seen')return}catch{}
+ listingOfferShown=true;
+ const d=document.createElement('dialog');
+ d.className='listing-offer';d.setAttribute('aria-labelledby','listing-offer-title');
+ d.innerHTML='<div class="listing-offer-inner"><img src="assets/mew-logo.webp" alt="mew." width="110" height="37"><p class="listing-offer-kicker">アイドルとして活動中のあなたへ</p><h2 id="listing-offer-title">よかったら、iCHÉ.に<br>掲載しませんか？</h2><p>チェキガチャやアイドル図鑑を通じて、まだあなたを知らないファンに出会えるきっかけに。</p><a class="listing-offer-cta" href="/?entry=1">無料掲載申請へ</a><button type="button" class="listing-offer-close" autofocus>今はしない・掲載済み</button></div>';
+ const remember=()=>{try{localStorage.setItem(listingOfferKey,'seen')}catch{}};
+ d.querySelector('.listing-offer-cta').addEventListener('click',remember);
+ d.querySelector('.listing-offer-close').addEventListener('click',()=>d.close());
+ d.addEventListener('close',()=>{remember();d.remove()},{once:true});
+ document.body.append(d);d.showModal();
+}
+function postX(text){window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text),'_blank','noopener');offerIdolListing()}
 async function copyInvite(link,message='相性診断リンクをコピーしました！'){try{await navigator.clipboard.writeText(link);toast(message)}catch{const f=document.createElement('textarea');f.value=link;f.setAttribute('readonly','');f.style.position='fixed';f.style.opacity='0';document.body.append(f);f.select();let ok=false;try{ok=document.execCommand('copy')}catch{}f.remove();if(ok)toast(message);else window.prompt('この相性診断リンクをコピーしてね。',link)}}
 function saveImage(file){if(!file)return;const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
-async function shareImage(file,text){if(!file)return;try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],text});return}}catch(e){if(e.name==='AbortError')return}saveImage(file);toast('画像を保存し、Xの投稿に添付してね。')}
+async function shareImage(file,text){if(!file)return;try{if(navigator.canShare?.({files:[file]})){const sharedState=state;await navigator.share({files:[file],text});if(state===sharedState)offerIdolListing();return}}catch(e){if(e.name==='AbortError')return}saveImage(file);toast('画像を保存し、Xの投稿に添付してね。')}
 function download(){saveImage(shareFile)}
 async function share(){if(shareFile)await shareImage(shareFile,shareText())}
 const soundButton=document.querySelector('#sound-toggle');
