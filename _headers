@@ -70,3 +70,18 @@
 /challenge/manifest.webmanifest
   Cache-Control: no-store, max-age=0, must-revalidate
   Content-Type: application/manifest+json; charset=utf-8
+
+/mew
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/mew/
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/mew/index.html
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/mew/*.js
+  Cache-Control: no-store, max-age=0, must-revalidate
+
+/mew/style.css
+  Cache-Control: no-store, max-age=0, must-revalidate
